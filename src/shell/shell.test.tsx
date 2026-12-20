@@ -5,6 +5,7 @@ import App from '../App';
 import { useFactory } from '../store/store';
 
 beforeEach(() => {
+  useFactory.getState().resetMock();
   useFactory.setState({ route: { name: 'home' } });
 });
 
@@ -13,12 +14,12 @@ describe('App shell', () => {
     const user = userEvent.setup();
     render(<App />);
 
-    expect(screen.getByText('Home')).toBeInTheDocument();
+    expect(screen.getByText(/GOOD (MORNING|AFTERNOON|EVENING),/)).toBeInTheDocument();
 
     await user.click(screen.getByRole('button', { name: 'New project' }));
 
     expect(useFactory.getState().route).toEqual({ name: 'new' });
-    expect(screen.getByText('NewProject')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'NEW PROJECT' })).toBeInTheDocument();
   });
 
   it('ctrl+p opens the command palette, typing "dep" + Enter navigates to departments and closes it', async () => {
@@ -37,7 +38,7 @@ describe('App shell', () => {
     await user.keyboard('{Enter}');
 
     expect(useFactory.getState().route).toEqual({ name: 'departments' });
-    expect(screen.getByText('Departments')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'DEPARTMENTS' })).toBeInTheDocument();
     expect(screen.queryByRole('dialog', { name: 'Commands' })).not.toBeInTheDocument();
   });
 
