@@ -661,7 +661,7 @@ export default function ImportProject() {
                 </label>
                 <textarea
                   id="review-goal"
-                  rows={2}
+                  rows={4}
                   value={goal}
                   onChange={(e) => setGoal(e.target.value)}
                   onFocus={() => setFocusedField('review-goal')}
