@@ -142,6 +142,14 @@ export default function NewProject() {
             2 DEPARTMENTS
           </span>
         </div>
+        <Button
+          variant="ghost"
+          size="sm"
+          onClick={() => navigate({ name: 'import' })}
+          style={{ fontSize: 13, color: 'var(--grey)' }}
+        >
+          or import a project folder →
+        </Button>
       </div>
 
       <div

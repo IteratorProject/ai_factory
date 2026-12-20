@@ -8,6 +8,7 @@ import NewProject from './screens/NewProject';
 import Project from './screens/Project';
 import LeadChat from './screens/LeadChat';
 import Departments from './screens/Departments';
+import ImportProject from './screens/ImportProject';
 
 function ActiveScreen() {
   const route = useFactory((s) => s.route);
@@ -16,6 +17,8 @@ function ActiveScreen() {
       return <Home />;
     case 'new':
       return <NewProject />;
+    case 'import':
+      return <ImportProject />;
     case 'project':
       return <Project />;
     case 'chat':
