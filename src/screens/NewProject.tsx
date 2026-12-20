@@ -391,8 +391,7 @@ export default function NewProject() {
                     color: 'var(--grey)',
                   }}
                 >
-                  <span style={{ color: 'var(--fg)' }}>@</span> attach files · brief.md,
-                  competitors.csv
+                  <span style={{ color: 'var(--fg)' }}>@</span> attach files · coming in a later phase
                 </span>
                 <Button
                   variant="primary"
