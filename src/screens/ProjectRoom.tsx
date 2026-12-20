@@ -584,16 +584,17 @@ export default function ProjectRoom() {
                   </div>
                 );
               }
+              const alreadyDone = project.doneWhen.some((d) => d.text === item.text && d.done);
               return (
                 <div
                   key={`${idx}-${item.text}`}
-                  style={{ display: 'flex', gap: 10, fontSize: 15, color: 'var(--fg3)' }}
+                  style={{ display: 'flex', gap: 10, fontSize: 15, color: alreadyDone ? 'var(--fg)' : 'var(--fg3)' }}
                 >
                   <span
                     aria-hidden="true"
-                    style={{ fontFamily: 'var(--font-mono)', color: 'var(--grey)' }}
+                    style={{ fontFamily: 'var(--font-mono)', color: alreadyDone ? 'var(--green)' : 'var(--grey)' }}
                   >
-                    ○
+                    {alreadyDone ? '✓' : '○'}
                   </span>
                   <span>{item.text}</span>
                 </div>
