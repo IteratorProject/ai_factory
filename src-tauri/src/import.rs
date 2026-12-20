@@ -83,13 +83,6 @@ pub struct TopEntry {
 
 #[derive(Serialize)]
 #[serde(rename_all = "camelCase")]
-pub struct DocFile {
-    path: String,
-    excerpt: String,
-}
-
-#[derive(Serialize)]
-#[serde(rename_all = "camelCase")]
 pub struct FolderScan {
     path: String,
     name: String,
