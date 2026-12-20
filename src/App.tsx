@@ -9,6 +9,7 @@ import Project from './screens/Project';
 import LeadChat from './screens/LeadChat';
 import Departments from './screens/Departments';
 import ImportProject from './screens/ImportProject';
+import ProjectRoom from './screens/ProjectRoom';
 
 function ActiveScreen() {
   const route = useFactory((s) => s.route);
@@ -23,6 +24,8 @@ function ActiveScreen() {
       return <Project />;
     case 'chat':
       return <LeadChat />;
+    case 'room':
+      return <ProjectRoom />;
     case 'departments':
       return <Departments />;
   }

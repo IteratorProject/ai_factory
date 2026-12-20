@@ -15,6 +15,7 @@ import {
   dataRequestsFor,
   departmentProgress,
   leadOf,
+  openProposal,
   projectHeadline,
   projectProgress,
   stepState,
@@ -96,6 +97,7 @@ export default function Project() {
   const headline = projectHeadline(state, project.id);
   const needsYouItems = state.needsYou.filter((n) => n.projectId === project.id);
   const dataRequests = dataRequestsFor(state, project.id);
+  const proposal = openProposal(state, project.id);
 
   const agentName = (id: string) => state.agents.find((a) => a.id === id)?.name ?? id;
   const deptName = (id: string) =>
@@ -189,6 +191,47 @@ export default function Project() {
         <p style={{ margin: 0, fontSize: 20, lineHeight: 1.45, color: 'var(--fg2)' }}>
           {headline}
         </p>
+        <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 10 }}>
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => navigate({ name: 'room', projectId: project.id })}
+          >
+            <svg
+              width="14"
+              height="14"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+              <circle cx="9" cy="7" r="4" />
+              <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
+              <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+            </svg>
+            Project room
+          </Button>
+          {proposal && (
+            <span
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                border: '1px solid var(--red-line)',
+                borderRadius: 'var(--r-pill)',
+                padding: '4px 10px',
+                fontFamily: 'var(--font-mono)',
+                fontSize: 11,
+                color: 'var(--red-text)',
+              }}
+            >
+              {`Direction v${proposal.version} waits for you`}
+            </span>
+          )}
+        </div>
       </div>
 
       {/* 2. Progress & Done when */}

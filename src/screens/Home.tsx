@@ -1,6 +1,12 @@
 import type { CSSProperties } from 'react';
 import { Button, Card, DotBar, DotTitle, KeyHint, Label, StatusIcon } from '../components';
-import { projectHeadline, projectProgress, projectState, stepState } from '../store/selectors';
+import {
+  openProposal,
+  projectHeadline,
+  projectProgress,
+  projectState,
+  stepState,
+} from '../store/selectors';
 import { useFactory } from '../store/store';
 import type { NeedsYouAction, ProjectState, TaskStatus } from '../types';
 
@@ -226,6 +232,7 @@ export default function Home() {
             const progress = projectProgress(d, project.id);
             const headline = projectHeadline(d, project.id);
             const age = formatAge(project.createdAt, now);
+            const proposal = openProposal(d, project.id);
 
             const stepStatuses = project.steps.map((step) => ({
               departmentId: step.departmentId,
@@ -293,6 +300,23 @@ export default function Home() {
                     <span style={{ fontSize: 15, lineHeight: 1.45, color: 'var(--fg2)' }}>
                       {headline}
                     </span>
+                    {proposal && (
+                      <span
+                        style={{
+                          alignSelf: 'flex-start',
+                          display: 'inline-flex',
+                          alignItems: 'center',
+                          border: '1px solid var(--red-line)',
+                          borderRadius: 'var(--r-pill)',
+                          padding: '3px 10px',
+                          fontFamily: 'var(--font-mono)',
+                          fontSize: 11,
+                          color: 'var(--red-text)',
+                        }}
+                      >
+                        {`Direction v${proposal.version} to review`}
+                      </span>
+                    )}
                   </span>
 
                   <span
