@@ -24,6 +24,7 @@ export default function CommandPalette({ open, onClose }: CommandPaletteProps) {
     const base: Command[] = [
       { id: 'home', label: 'Go home', route: { name: 'home' } },
       { id: 'new', label: 'New project', route: { name: 'new' } },
+      { id: 'import', label: 'Import a folder', route: { name: 'import' } },
       { id: 'departments', label: 'Departments', route: { name: 'departments' } },
     ];
     const projectItems: Command[] = projects.map((p) => ({
