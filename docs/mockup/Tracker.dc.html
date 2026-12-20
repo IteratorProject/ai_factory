@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>AI Factory – Project</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Doto:wght@500;900&amp;family=Space+Grotesk:wght@300;400;500&amp;family=Space+Mono:wght@400;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#000}
+a{color:#F2F2F2;text-decoration:none}a:hover{color:#FFFFFF}
+.dots{background-image:radial-gradient(#1E1E1E 1.2px,transparent 1.7px);background-size:18px 18px}
+.rail{flex:0 0 72px;display:flex;flex-direction:column;align-items:center}
+@media (max-width:720px){.rail{flex:1 1 100%;flex-direction:row;justify-content:space-around}}
+.navi{width:44px;height:44px;display:flex;align-items:center;justify-content:center;border-radius:22px;color:#8C8C8C}
+.navi:hover{background:#1A1A1A;color:#F2F2F2}
+.msg{background:transparent;border:none;color:#F2F2F2;font-family:'Space Mono',monospace;font-size:14px;flex:1 1 auto;min-width:0;min-height:40px}
+.msg:focus{outline:none}.msg::placeholder{color:#8C8C8C}
+button{cursor:pointer}button:focus-visible,a:focus-visible{outline:2px solid #D71921;outline-offset:2px}
+</style>
+</helmet>
+<div class="dots" style="min-height: 1300px; background-color: #000000; color: #F2F2F2; font-family: 'Space Grotesk', sans-serif; display: flex; flex-wrap: wrap; gap: 16px; box-sizing: border-box; padding: 16px">
+
+<nav class="rail" aria-label="Main" style="background: #0E0E0E; border-radius: 36px; padding: 16px 0; gap: 10px; box-sizing: border-box">
+<svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true" style="margin-bottom: 14px"><circle cx="17" cy="17" r="14" fill="none" stroke="#F2F2F2" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="0 5.5"></circle><circle cx="17" cy="17" r="3.2" fill="#F2F2F2"></circle></svg>
+<a class="navi" href="Main.dc.html" aria-label="Home" style="background: #F2F2F2; color: #000000"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"></rect><rect x="14" y="3" width="7" height="7" rx="1.5"></rect><rect x="3" y="14" width="7" height="7" rx="1.5"></rect><rect x="14" y="14" width="7" height="7" rx="1.5"></rect></svg></a>
+<a class="navi" href="Assign.dc.html" aria-label="New project"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg></a>
+<a class="navi" href="Department.dc.html" aria-label="Departments"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"></path></svg></a>
+<div style="flex-grow: 1"></div>
+<div style="font-family: 'Doto', monospace; font-weight: 900; font-size: 22px; line-height: 1; text-align: center">22<br>44</div>
+<div style="font-family: 'Space Mono', monospace; font-size: 10px; letter-spacing: .12em; color: #8C8C8C; margin-bottom: 4px">SAT 19</div>
+</nav>
+
+<main style="flex: 999 1 560px; min-width: 0; padding: 24px 24px 16px; display: flex; flex-direction: column; align-items: center; box-sizing: border-box; position: relative">
+<div style="width: 100%; max-width: 880px; display: flex; flex-direction: column; gap: 28px">
+
+<div style="display: flex; flex-direction: column; gap: 12px">
+<div style="font-family: 'Space Mono', monospace; font-size: 12px; letter-spacing: .16em; color: #8C8C8C"><a href="Main.dc.html" style="color: #8C8C8C">HOME</a> / PROJECT</div>
+<h1 style="margin: 0; font-family: 'Doto', monospace; font-weight: 900; font-size: 52px; line-height: 1.05; letter-spacing: .02em">PAPERTRADE V2 LAUNCH</h1>
+<p style="margin: 0; font-size: 20px; line-height: 1.45; color: #D0D0D0">Dev is building the landing page. Marketing is waiting for you.</p>
+</div>
+
+<div style="display: flex; flex-wrap: wrap; gap: 16px">
+<div style="flex: 1 1 300px; background: #0E0E0E; border-radius: 24px; padding: 20px 22px; display: flex; flex-direction: column; gap: 12px">
+<div style="font-family: 'Space Mono', monospace; font-size: 11px; letter-spacing: .16em; color: #8C8C8C">PROJECT PROGRESS</div>
+<div style="display: flex; align-items: baseline; gap: 12px"><span style="font-family: 'Doto', monospace; font-weight: 900; font-size: 56px; line-height: 1; color: #3DDC84">{{ proj.pct }}<span style="font-size: 28px; color: #8C8C8C">%</span></span><span style="font-family: 'Space Mono', monospace; font-size: 13px; color: #8C8C8C">{{ proj.doneText }}</span></div>
+<div style="display: flex; gap: 3px"><sc-for list="{{ proj.bar }}" as="b" hint-placeholder-count="40"><span style="flex: 1 1 0; max-width: 7px; height: 7px; border-radius: 50%; background: {{ b }}"></span></sc-for></div>
+<div style="display: flex; flex-wrap: wrap; gap: 6px 14px; font-family: 'Space Mono', monospace; font-size: 11px; color: #8C8C8C">
+<span><span style="color: #3DDC84">●</span> done {{ proj.done }}</span><span><span style="color: #F2F2F2">●</span> working {{ proj.work }}</span><span><span style="color: #FF3B42">●</span> needs you {{ proj.stuck }}</span><span>○ waiting {{ proj.wait }}</span>
+</div>
+</div>
+<div style="flex: 1 1 300px; background: #0E0E0E; border-radius: 24px; padding: 20px 22px; display: flex; flex-direction: column; gap: 10px; font-size: 16px">
+<div style="font-family: 'Space Mono', monospace; font-size: 11px; letter-spacing: .16em; color: #8C8C8C">DONE WHEN</div>
+<div style="display: flex; gap: 10px"><span style="font-family: 'Space Mono', monospace; color: #3DDC84">✓</span><span>Pricing tiers are decided</span></div>
+<div style="display: flex; gap: 10px; color: #BDBDBD"><span style="font-family: 'Space Mono', monospace">○</span><span>Landing page is live with a waitlist form</span></div>
+<div style="display: flex; gap: 10px; color: #BDBDBD"><span style="font-family: 'Space Mono', monospace">○</span><span>Ads have run for 2 weeks</span></div>
+</div>
+</div>
+
+<div style="background: #140A0B; border: 1px solid #D71921; border-radius: 24px; padding: 18px 20px; display: flex; flex-wrap: wrap; align-items: center; gap: 16px">
+<svg width="44" height="44" viewBox="0 0 40 40" aria-hidden="true"><line x1="20" y1="4" x2="20" y2="10" stroke="#F2F2F2" stroke-width="2"></line><circle cx="20" cy="4" r="3" fill="#F2F2F2"></circle><rect x="5" y="10" width="30" height="26" rx="10" fill="#F2F2F2"></rect><rect x="9" y="15" width="22" height="14" rx="6" fill="#000000"></rect><circle cx="15" cy="22" r="2.6" fill="#FF3B42"></circle><circle cx="25" cy="22" r="2.6" fill="#FF3B42"></circle></svg>
+<div style="flex: 1 1 300px; display: flex; flex-direction: column; gap: 4px"><span style="font-family: 'Space Mono', monospace; font-size: 11px; letter-spacing: .16em; color: #FF3B42">NEEDS YOU · MARKETING / ads</span><span style="font-size: 17px; line-height: 1.4">I need your logo and brand colours to make the ads.</span></div>
+<button type="button" style="min-height: 44px; padding: 0 20px; border-radius: 999px; border: none; background: #F2F2F2; color: #000000; font-family: 'Space Mono', monospace; font-size: 13px">Upload files</button>
+<a href="LeadChat.dc.html" style="min-height: 44px; display: inline-flex; align-items: center; padding: 0 20px; border-radius: 999px; border: 1px solid #4A4A4A; font-family: 'Space Mono', monospace; font-size: 13px">Reply in chat</a>
+</div>
+
+<section style="background: #0E0E0E; border-radius: 24px; padding: 18px 22px; display: flex; flex-direction: column; gap: 4px">
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 8px">
+<h2 style="margin: 0; font-family: 'Space Mono', monospace; font-size: 12px; font-weight: 400; letter-spacing: .16em; color: #8C8C8C">DATA FROM OTHER PROJECTS</h2>
+<button type="button" style="min-height: 36px; padding: 0 14px; border-radius: 999px; border: 1px dashed #4A4A4A; background: transparent; color: #F2F2F2; font-family: 'Space Mono', monospace; font-size: 12px">+ Link a project</button>
+</div>
+<sc-for list="{{ links }}" as="k" hint-placeholder-count="3"><div style="display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; padding: 10px 0; border-top: 1px solid #1A1A1A">
+<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8C8C8C" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"></path><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"></path></svg>
+<span style="flex: 1 1 360px; font-size: 15px; line-height: 1.4"><span style="color: #8C8C8C">{{ k.who }} asked</span> {{ k.project }} <span style="color: #8C8C8C">for</span> {{ k.what }}</span>
+<span style="font-family: 'Space Mono', monospace; font-size: 12px; color: {{ k.color }}">{{ k.status }}</span>
+</div></sc-for>
+<span style="font-family: 'Space Mono', monospace; font-size: 11px; color: #8C8C8C; margin-top: 6px">The other project's lead decides what to share. Shared data is read-only.</span>
+</section>
+
+<section style="display: flex; flex-direction: column">
+<h2 style="margin: 0 0 14px; font-family: 'Space Mono', monospace; font-size: 12px; font-weight: 400; letter-spacing: .16em; color: #8C8C8C">STEPS</h2>
+<sc-for list="{{ steps }}" as="s" hint-placeholder-count="3">
+<div style="background: #0E0E0E; border: 1px solid {{ s.cardBorder }}; border-radius: 22px; padding: 16px 20px; margin-bottom: 12px; display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px">
+<span style="position: relative; width: 44px; height: 44px; flex: 0 0 44px"><svg width="44" height="44" viewBox="0 0 40 40" aria-hidden="true"><line x1="20" y1="4" x2="20" y2="10" stroke="#F2F2F2" stroke-width="2"></line><circle cx="20" cy="4" r="3" fill="#D71921"></circle><rect x="5" y="10" width="30" height="26" rx="10" fill="#F2F2F2"></rect><rect x="9" y="15" width="22" height="14" rx="6" fill="#000000"></rect><ellipse cx="15" cy="22" rx="{{ s.erx }}" ry="{{ s.ery }}" fill="{{ s.eye }}"></ellipse><ellipse cx="25" cy="22" rx="{{ s.erx }}" ry="{{ s.ery }}" fill="{{ s.eye }}"></ellipse></svg><span aria-hidden="true" style="position: absolute; right: -4px; bottom: -2px; width: 20px; height: 20px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: {{ s.badgeBg }}; color: {{ s.badgeColor }}; border: 2px solid #0E0E0E; font-family: 'Space Mono', monospace; font-size: 11px; font-weight: 700">{{ s.icon }}</span></span>
+<span style="display: flex; flex-direction: column; gap: 2px"><span style="font-family: 'Space Mono', monospace; font-size: 15px; letter-spacing: .16em">{{ s.name }}</span><span style="font-family: 'Space Mono', monospace; font-size: 11px; color: #8C8C8C">{{ s.lead }}</span></span>
+<span style="font-family: 'Space Mono', monospace; font-size: 12px; color: {{ s.stateColor }}">{{ s.state }}</span>
+<span style="flex-grow: 1"></span>
+<a href="LeadChat.dc.html" style="min-height: 36px; display: inline-flex; align-items: center; gap: 8px; padding: 0 14px; border-radius: 999px; border: 1px solid #4A4A4A; font-family: 'Space Mono', monospace; font-size: 12px"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"></path></svg>{{ s.chatLabel }}</a>
+<button type="button" onClick="{{ s.toggle }}" aria-expanded="{{ s.expanded }}" style="min-height: 36px; padding: 0 14px; border-radius: 999px; border: 1px solid #2A2A2A; background: transparent; color: #F2F2F2; font-family: 'Space Mono', monospace; font-size: 12px">{{ s.tasksLabel }}</button>
+</div>
+<span style="font-size: 16px; line-height: 1.45; color: #D0D0D0">{{ s.summary }}</span>
+<span style="display: flex; align-items: center; gap: 12px; font-family: 'Space Mono', monospace; font-size: 12px; color: #8C8C8C"><span style="white-space: nowrap; color: {{ s.doneColor }}">{{ s.doneText }}</span><span style="display: flex; gap: 3px; flex: 0 1 200px"><sc-for list="{{ s.bar }}" as="b" hint-placeholder-count="20"><span style="flex: 1 1 0; max-width: 6px; height: 6px; border-radius: 50%; background: {{ b }}"></span></sc-for></span></span>
+<sc-if value="{{ s.open }}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 8px; border-top: 1px solid #1A1A1A; padding-top: 12px; font-family: 'Space Mono', monospace; font-size: 13px">
+<sc-for list="{{ s.tasks }}" as="t" hint-placeholder-count="3"><div style="display: flex; gap: 10px"><span style="width: 14px; color: {{ t.color }}">{{ t.icon }}</span><span style="flex: 1 1 auto; color: {{ t.textColor }}">{{ t.title }}</span><span style="color: #8C8C8C">{{ t.who }}</span></div></sc-for>
+</div>
+</sc-if>
+</div>
+</sc-for>
+</section>
+
+</div>
+<svg width="175" height="467" viewBox="0 0 175 467" preserveAspectRatio="none" style="position: absolute; left: 141px; top: 457px; width: 175px; height: 467px; overflow: visible; fill: none; stroke: #8a8378; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round"><path d="M60.9 2.6 C60.1 2.2 59.3 1.8 58.5 1.4 C44.7 13 43.6 29.2 38.3 45.5 C36.8 50.1 33.2 53.8 32.3 58.6 C30.9 65.6 30.6 73.2 28.7 80.1 C27.9 83.1 24.7 85.4 24 88.4 C21.8 96.4 23.2 105.4 21.6 113.5 C21 116.4 18.8 118.9 18 121.8 C13.9 136.4 15.4 153.5 13.2 168.3 C12.3 174.9 9.1 181.7 8.4 188.6 C7.8 194.9 8.6 201.4 7.3 207.7 C4.4 220.7 0 241.2 0 257.6 C0 262.5 0.4 267 1.3 270.9 C4.7 285.2 13.2 297.6 18 311.4 C23 326 27.2 340.8 32 355.5 C41.9 385.7 59.6 413 71.6 442.6 C76.3 454.1 79.5 466.7 92.8 466.7 C93.9 466.7 95.1 466.6 96.4 466.4 C114.8 463.7 121.8 442.3 126.2 426.8 C128.8 417.7 134.5 409.5 136.9 400.5 C138.9 393.5 137.5 385.9 138.7 378.8 C140.4 369.4 143 360.3 144.1 350.7 C144.2 349.7 144.2 348.6 144.2 347.5 C144.2 344.7 144 341.8 144 338.9 C144 337.3 144.1 335.6 144.4 334 C145.5 328.8 148.7 323.9 149.2 318.5 C150.1 306.6 149.1 293.3 151.5 281.6 C152.5 276.7 155.8 272.3 156.3 267.3 C156.9 261 157.1 254.6 157.1 248.3 C157.1 241.6 156.9 234.8 156.9 228.1 C156.9 222.4 157 216.8 157.5 211.2 C158.2 203 161.9 196.2 163.2 188.3 C166.8 165.5 169.5 142.5 170.6 119.4 C171.1 109.9 174 101.6 174.2 92 C174.4 83 175.3 72.4 175.3 61.9 C175.3 43.2 172.3 24.3 156.3 13.6 C148.7 8.5 117.3 0 102.7 0 C100.8 0 99.1 0.1 97.9 0.5 C88.7 2.9 80.8 10.7 71.9 14.2 C64.7 17.1 56.4 17.8 49 20.4 C48.6 22.8 48.2 25.3 47.8 27.6" vector-effect="non-scaling-stroke"></path></svg></main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1300}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { open: {} };
+  }
+  renderVals() {
+    var self = this, st = this.state;
+    var G = '#3DDC84', W = '#F2F2F2', R = '#FF3B42', E = '#2A2A2A';
+    var I = { done: ['✓', G], work: ['●', W], wait: ['○', '#8C8C8C'], stuck: ['!', R] };
+    var tk = function (s, title, who) { return { st: s, icon: I[s][0], color: I[s][1], textColor: s === 'done' ? '#8C8C8C' : '#F2F2F2', title: title, who: who }; };
+    var count = function (ts, k) { return ts.filter(function (t) { return t.st === k; }).length; };
+    var bar = function (ts, n) {
+      var out = [], k = 0, total = ts.length;
+      [['done', G], ['work', W], ['stuck', R]].forEach(function (x) { var m = Math.round(count(ts, x[0]) / total * n); for (var i = 0; i < m && k < n; i++, k++) out.push(x[1]); });
+      while (k++ < n) out.push(E);
+      return out;
+    };
+    var raw = [
+      { id: 'biz', name: 'BUSINESS', lead: 'biz-lead', model: 'Claude Opus 5.5 · high', st: 'done', summary: 'Pricing decided: Free, Pro $9, Team $29. biz-lead reviewed it and sent it to Dev and Marketing.',
+        tasks: [tk('done', 'Competitor pricing scan', 'analyst'), tk('done', 'Pricing tiers', 'biz-lead'), tk('done', 'Waitlist offer', 'writer')] },
+      { id: 'dev', name: 'DEV', lead: 'dev-lead', model: 'Claude Opus 5.5 · xhigh', st: 'work', summary: 'Building the landing page and the waitlist form.',
+        tasks: [tk('done', 'Page skeleton', 'frontend'), tk('work', 'Landing page + pricing', 'frontend'), tk('work', 'Waitlist API', 'backend'), tk('wait', 'End-to-end tests', 'tester')] },
+      { id: 'mkt', name: 'MARKETING', lead: 'mkt-lead', model: 'Claude Sonnet 5.5 · high', st: 'stuck', summary: 'Ad copy is being written. The ads wait for your brand assets.',
+        tasks: [tk('work', 'Ad copy', 'copy'), tk('stuck', 'Ad creatives', 'ads'), tk('wait', '2-week campaign', 'mkt-lead')] }
+    ];
+    var look = {
+      done: { icon: '✓', badgeBg: G, badgeColor: '#000000', state: 'DONE', stateColor: G, erx: 3, ery: 1, eye: G, cardBorder: '#0E0E0E' },
+      work: { icon: '●', badgeBg: W, badgeColor: '#000000', state: 'WORKING', stateColor: W, erx: 2.6, ery: 2.6, eye: W, cardBorder: '#0E0E0E' },
+      stuck: { icon: '!', badgeBg: '#D71921', badgeColor: '#FFFFFF', state: 'NEEDS YOU', stateColor: R, erx: 2.6, ery: 2.6, eye: R, cardBorder: '#5A1418' }
+    };
+    var all = [];
+    raw.forEach(function (s) { all = all.concat(s.tasks); });
+    var steps = raw.map(function (s) {
+      var open = !!st.open[s.id], d = count(s.tasks, 'done');
+      return Object.assign({}, look[s.st], {
+        name: s.name, lead: 'lead · ' + s.lead, summary: s.summary, tasks: s.tasks, open: open, expanded: open ? 'true' : 'false',
+        tasksLabel: (open ? 'Hide' : 'Show') + ' tasks', doneText: d + ' of ' + s.tasks.length + ' tasks done', doneColor: d === s.tasks.length ? G : '#8C8C8C', bar: bar(s.tasks, 20),
+        toggle: function () { var o = Object.assign({}, st.open); o[s.id] = !o[s.id]; self.setState({ open: o }); },
+        chatLabel: 'Chat with ' + s.lead
+      });
+    });
+    var pd = count(all, 'done');
+    return {
+      steps: steps,
+      proj: { pct: Math.round(pd / all.length * 100), doneText: pd + ' of ' + all.length + ' tasks done', bar: bar(all, 40), done: pd, work: count(all, 'work'), stuck: count(all, 'stuck'), wait: count(all, 'wait') },
+      links: [
+        { who: 'dev-lead', project: 'PaperTrade v1', what: 'its analytics event list', status: '✓ shared', color: '#3DDC84' },
+        { who: 'analyst', project: 'Freelance pricing plan', what: 'its competitor list', status: '✓ shared', color: '#3DDC84' },
+        { who: 'mkt-lead', project: 'turbo-tails trailer', what: 'its last campaign results', status: '… waiting for their lead', color: '#F2F2F2' }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

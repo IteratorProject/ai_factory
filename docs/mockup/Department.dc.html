@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>AI Factory – Department and agent settings</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Doto:wght@500;900&amp;family=Space+Grotesk:wght@300;400;500&amp;family=Space+Mono:wght@400;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#000}
+a{color:#F2F2F2;text-decoration:none}a:hover{color:#FFFFFF}
+.dots{background-image:radial-gradient(#1E1E1E 1.2px,transparent 1.7px);background-size:18px 18px}
+.rail{flex:0 0 72px;display:flex;flex-direction:column;align-items:center}
+@media (max-width:720px){.rail{flex:1 1 100%;flex-direction:row;justify-content:space-around}}
+.navi{width:44px;height:44px;display:flex;align-items:center;justify-content:center;border-radius:22px;color:#8C8C8C}
+.navi:hover{background:#1A1A1A;color:#F2F2F2}
+button{cursor:pointer}button:disabled{cursor:not-allowed}
+button:focus-visible,a:focus-visible,input:focus,textarea:focus{outline:2px solid #D71921;outline-offset:2px}
+</style>
+</helmet>
+<div class="dots" style="min-height: 980px; background-color: #000000; color: #F2F2F2; font-family: 'Space Grotesk', sans-serif; display: flex; flex-wrap: wrap; gap: 16px; box-sizing: border-box; padding: 16px">
+
+<nav class="rail" aria-label="Main" style="background: #0E0E0E; border-radius: 36px; padding: 16px 0; gap: 10px; box-sizing: border-box">
+<svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true" style="margin-bottom: 14px"><circle cx="17" cy="17" r="14" fill="none" stroke="#F2F2F2" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="0 5.5"></circle><circle cx="17" cy="17" r="3.2" fill="#F2F2F2"></circle></svg>
+<a class="navi" href="Main.dc.html" aria-label="Floor"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"></rect><rect x="14" y="3" width="7" height="7" rx="1.5"></rect><rect x="3" y="14" width="7" height="7" rx="1.5"></rect><rect x="14" y="14" width="7" height="7" rx="1.5"></rect></svg></a>
+<a class="navi" href="Assign.dc.html" aria-label="Assign a project"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg></a>
+<a class="navi" href="Tracker.dc.html" aria-label="Project tracker"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4l3-8 4 16 3-8h4"></path></svg></a>
+<a class="navi" href="Department.dc.html" aria-label="Departments" style="background: #F2F2F2; color: #000000"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"></path></svg></a>
+<div style="flex-grow: 1"></div>
+<div style="font-family: 'Doto', monospace; font-weight: 900; font-size: 22px; line-height: 1; text-align: center">22<br>44</div>
+<div style="font-family: 'Space Mono', monospace; font-size: 10px; letter-spacing: .12em; color: #8C8C8C; margin-bottom: 10px">SAT 19</div>
+<a class="navi" href="Department.dc.html" aria-label="Settings"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"></path></svg></a>
+</nav>
+
+<main style="flex: 999 1 560px; min-width: 0; padding: 16px 8px 8px; display: flex; flex-direction: column; gap: 20px; box-sizing: border-box">
+
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 16px">
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 20px"><h1 style="margin: 0; font-family: 'Doto', monospace; font-weight: 900; font-size: 44px; line-height: 1; letter-spacing: .02em">DEPARTMENTS</h1>
+<div style="display: flex; flex-wrap: wrap; gap: 6px; background: #0E0E0E; border-radius: 999px; padding: 6px" role="group" aria-label="Department">
+<sc-for list="{{ tabs }}" as="tb" hint-placeholder-count="3"><button type="button" onClick="{{ tb.pick }}" aria-pressed="{{ tb.pressed }}" style="min-height: 44px; padding: 0 22px; border-radius: 999px; border: none; background: {{ tb.bg }}; color: {{ tb.color }}; font-family: 'Space Mono', monospace; font-size: 13px; letter-spacing: .16em">{{ tb.name }}</button></sc-for>
+</div></div>
+<div style="display: flex; gap: 10px; font-family: 'Space Mono', monospace; font-size: 12px">
+<button type="button" style="min-height: 44px; padding: 0 18px; border-radius: 999px; background: transparent; color: #F2F2F2; border: 1px solid #2A2A2A; font-family: 'Space Mono', monospace; font-size: 12px">+ Add employee</button>
+<button type="button" style="min-height: 44px; padding: 0 18px; border-radius: 999px; background: transparent; color: #F2F2F2; border: 1px solid #2A2A2A; font-family: 'Space Mono', monospace; font-size: 12px">Department defaults</button>
+</div>
+</div>
+
+<div style="display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start">
+
+<section style="flex: 999 1 520px; min-width: 0; display: flex; flex-direction: column; gap: 16px">
+<div style="background: #0E0E0E; border-radius: 28px; padding: 24px; display: flex; flex-direction: column; align-items: center; gap: 0">
+<div style="align-self: stretch; display: flex; justify-content: space-between; font-family: 'Space Mono', monospace; font-size: 12px; letter-spacing: .16em; color: #8C8C8C; margin-bottom: 18px"><span>{{ dept.name }} · ORG</span><span>{{ dept.count }} AGENTS</span></div>
+<button type="button" onClick="{{ lead.pick }}" aria-pressed="{{ lead.pressed }}" style="width: 300px; max-width: 100%; text-align: left; background: #141414; color: #F2F2F2; border: 1px solid {{ lead.border }}; border-radius: 20px; padding: 16px 18px; display: flex; flex-direction: column; gap: 6px; font-family: 'Space Mono', monospace; font-size: 12px">
+<span style="display: flex; justify-content: space-between; width: 100%; font-size: 10px; letter-spacing: .16em; color: #8C8C8C"><span>LEADER</span><span style="color: {{ lead.statusColor }}">{{ lead.status }}</span></span>
+<span style="display: flex; align-items: center; gap: 12px; font-family: 'Space Grotesk', sans-serif; font-size: 20px"><svg width="44" height="44" viewBox="0 0 40 40" aria-hidden="true"><line x1="20" y1="4" x2="20" y2="10" stroke="#F2F2F2" stroke-width="2"></line><circle cx="20" cy="4" r="3" fill="{{ lead.tip }}"></circle><rect x="5" y="10" width="30" height="26" rx="10" fill="#F2F2F2"></rect><rect x="9" y="15" width="22" height="14" rx="6" fill="#000000"></rect><ellipse cx="15" cy="22" rx="{{ lead.erx }}" ry="{{ lead.ery }}" fill="{{ lead.eye }}"></ellipse><ellipse cx="25" cy="22" rx="{{ lead.erx }}" ry="{{ lead.ery }}" fill="{{ lead.eye }}"></ellipse></svg>{{ lead.name }}</span>
+<span>{{ lead.modelLine }}</span>
+</button>
+<div style="height: 28px; border-left: 2px dotted #4A4A4A"></div>
+<div style="align-self: stretch; border-top: 2px dotted #4A4A4A; margin: 0 8%"></div>
+<div style="align-self: stretch; display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin-top: 16px">
+<sc-for list="{{ emps }}" as="e" hint-placeholder-count="3">
+<button type="button" onClick="{{ e.pick }}" aria-pressed="{{ e.pressed }}" style="text-align: left; background: #141414; color: #F2F2F2; border: 1px solid {{ e.border }}; border-radius: 18px; padding: 14px 16px; display: flex; flex-direction: column; gap: 5px; font-family: 'Space Mono', monospace; font-size: 11px">
+<span style="display: flex; justify-content: space-between; width: 100%; font-size: 10px; letter-spacing: .14em; color: #8C8C8C"><span>EMPLOYEE</span><span style="color: {{ e.statusColor }}">{{ e.status }}</span></span>
+<span style="display: flex; align-items: center; gap: 10px; font-family: 'Space Grotesk', sans-serif; font-size: 17px"><svg width="36" height="36" viewBox="0 0 40 40" aria-hidden="true"><line x1="20" y1="4" x2="20" y2="10" stroke="#F2F2F2" stroke-width="2"></line><circle cx="20" cy="4" r="3" fill="{{ e.tip }}"></circle><rect x="5" y="10" width="30" height="26" rx="10" fill="#F2F2F2"></rect><rect x="9" y="15" width="22" height="14" rx="6" fill="#000000"></rect><ellipse cx="15" cy="22" rx="{{ e.erx }}" ry="{{ e.ery }}" fill="{{ e.eye }}"></ellipse><ellipse cx="25" cy="22" rx="{{ e.erx }}" ry="{{ e.ery }}" fill="{{ e.eye }}"></ellipse></svg>{{ e.name }}</span>
+<span>{{ e.modelLine }}</span>
+</button>
+</sc-for>
+</div>
+</div>
+
+<div style="background: #0E0E0E; border-radius: 24px; padding: 20px 22px; display: flex; flex-direction: column; gap: 12px; font-family: 'Space Mono', monospace; font-size: 13px">
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px"><h2 style="margin: 0; font-size: 12px; font-weight: 400; letter-spacing: .16em; color: #8C8C8C">SHARED CONTEXT · every agent in {{ dept.name }} reads this</h2><button type="button" style="background: transparent; border: none; color: #F2F2F2; font-family: 'Space Mono', monospace; font-size: 12px; min-height: 32px">+ add note or file</button></div>
+<sc-for list="{{ dept.context }}" as="c" hint-placeholder-count="4"><div style="display: flex; flex-wrap: wrap; gap: 4px 16px; border-top: 1px solid #1A1A1A; padding-top: 10px"><span style="flex: 1 1 240px">{{ c.file }}</span><span style="color: #8C8C8C">{{ c.meta }}</span></div></sc-for>
+</div>
+</section>
+
+<aside style="flex: 1 1 360px; max-width: 470px; background: #0E0E0E; border-radius: 28px; padding: 22px; display: flex; flex-direction: column; gap: 18px; box-sizing: border-box; font-family: 'Space Mono', monospace; font-size: 12px">
+<div style="display: flex; justify-content: space-between; font-size: 12px; letter-spacing: .14em; color: #8C8C8C"><span>AGENT SETTINGS</span><span>{{ cur.roleLabel }}</span></div>
+<div style="display: flex; align-items: center; gap: 14px"><svg width="52" height="52" viewBox="0 0 40 40" aria-hidden="true"><line x1="20" y1="4" x2="20" y2="10" stroke="#F2F2F2" stroke-width="2"></line><circle cx="20" cy="4" r="3" fill="{{ cur.tip }}"></circle><rect x="5" y="10" width="30" height="26" rx="10" fill="#F2F2F2"></rect><rect x="9" y="15" width="22" height="14" rx="6" fill="#000000"></rect><ellipse cx="15" cy="22" rx="{{ cur.erx }}" ry="{{ cur.ery }}" fill="{{ cur.eye }}"></ellipse><ellipse cx="25" cy="22" rx="{{ cur.erx }}" ry="{{ cur.ery }}" fill="{{ cur.eye }}"></ellipse></svg><span style="font-family: 'Doto', monospace; font-weight: 900; font-size: 32px; text-transform: uppercase; letter-spacing: .02em">{{ cur.name }}</span></div>
+
+<div style="display: flex; flex-direction: column; gap: 8px"><span style="font-size: 10px; letter-spacing: .16em; color: #8C8C8C">PROVIDER</span>
+<div style="display: flex; flex-wrap: wrap; gap: 6px"><sc-for list="{{ providers }}" as="p" hint-placeholder-count="3"><button type="button" onClick="{{ p.pick }}" aria-pressed="{{ p.pressed }}" style="min-height: 40px; padding: 0 14px; border-radius: 999px; border: 1px solid {{ p.border }}; background: {{ p.bg }}; color: {{ p.color }}; font-family: 'Space Mono', monospace; font-size: 12px">{{ p.label }}</button></sc-for></div></div>
+
+<div style="display: flex; flex-direction: column; gap: 8px"><span style="font-size: 10px; letter-spacing: .16em; color: #8C8C8C">MODEL</span>
+<div style="display: flex; flex-direction: column; gap: 6px"><sc-for list="{{ models }}" as="m" hint-placeholder-count="3"><button type="button" onClick="{{ m.pick }}" aria-pressed="{{ m.pressed }}" style="min-height: 40px; text-align: left; padding: 0 14px; border-radius: 12px; border: 1px solid {{ m.border }}; background: {{ m.bg }}; color: #F2F2F2; font-family: 'Space Mono', monospace; font-size: 12px; display: flex; justify-content: space-between; align-items: center"><span>{{ m.name }}</span><span style="color: #8C8C8C">{{ m.note }}</span></button></sc-for></div></div>
+
+<div style="display: flex; flex-direction: column; gap: 8px"><span style="font-size: 10px; letter-spacing: .16em; color: #8C8C8C">EFFORT</span>
+<div style="display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px"><sc-for list="{{ efforts }}" as="ef" hint-placeholder-count="5"><button type="button" onClick="{{ ef.pick }}" disabled="{{ ef.disabled }}" aria-pressed="{{ ef.pressed }}" style="min-height: 52px; border-radius: 12px; border: 1px solid {{ ef.border }}; background: {{ ef.bg }}; color: {{ ef.color }}; font-family: 'Space Mono', monospace; font-size: 11px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; opacity: {{ ef.opacity }}"><span style="font-family: 'Doto', monospace; font-weight: 900; font-size: 13px; letter-spacing: 1px">{{ ef.dots }}</span>{{ ef.name }}</button></sc-for></div>
+<span style="color: #8C8C8C">{{ effortNote }}</span></div>
+
+<div style="display: flex; flex-direction: column; gap: 8px"><span style="font-size: 10px; letter-spacing: .16em; color: #8C8C8C">ACCESS</span>
+<label style="display: flex; align-items: center; gap: 10px; min-height: 32px"><input type="checkbox" defaultChecked="{{ true }}" style="width: 16px; height: 16px; accent-color: #D71921">Read department shared context</label>
+<label style="display: flex; align-items: center; gap: 10px; min-height: 32px"><input type="checkbox" defaultChecked="{{ cur.isLead }}" style="width: 16px; height: 16px; accent-color: #D71921">Write to shared context</label>
+<label style="display: flex; align-items: center; gap: 10px; min-height: 32px"><input type="checkbox" defaultChecked="{{ cur.canEdit }}" style="width: 16px; height: 16px; accent-color: #D71921">Edit files in the project folder</label>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 8px"><span style="font-size: 10px; letter-spacing: .16em; color: #8C8C8C">WHAT DOES THIS AGENT DO? · pick one to fill the instructions</span>
+<div style="display: flex; flex-wrap: wrap; gap: 6px"><sc-for list="{{ presets }}" as="r" hint-placeholder-count="8"><button type="button" onClick="{{ r.pick }}" aria-pressed="{{ r.pressed }}" style="min-height: 36px; padding: 0 12px; border-radius: 999px; border: 1px solid {{ r.border }}; background: {{ r.bg }}; color: {{ r.color }}; font-family: 'Space Mono', monospace; font-size: 12px">{{ r.name }}</button></sc-for></div></div>
+<div style="display: flex; flex-direction: column; gap: 8px"><label for="role" style="font-size: 10px; letter-spacing: .16em; color: #8C8C8C">ROLE INSTRUCTIONS</label>
+<textarea id="role" rows="3" style="background: #141414; color: #F2F2F2; border: 1px solid #2A2A2A; border-radius: 12px; padding: 10px 12px; font-family: 'Space Mono', monospace; font-size: 12px; line-height: 1.5; resize: vertical" value="{{ cur.prompt }}" onChange="{{ onPrompt }}"></textarea></div>
+
+<div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center"><span style="flex: 1 1 140px"></span><button type="button" style="min-height: 44px; padding: 0 16px; border-radius: 999px; background: transparent; color: #F2F2F2; border: 1px solid #2A2A2A; font-family: 'Space Mono', monospace; font-size: 12px">Reset</button><button type="button" style="min-height: 44px; padding: 0 18px; border-radius: 999px; background: #F2F2F2; color: #000000; border: none; font-family: 'Space Mono', monospace; font-size: 12px; font-weight: 700">Save agent</button></div>
+</aside>
+</div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1100}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { dept: 'dev', idx: 0, ov: {} }; }
+  renderVals() {
+    var self = this, st = this.state;
+    var PROV = {
+      claude: { label: 'Claude', models: [['Claude Opus 5.5', 'deep work'], ['Claude Sonnet 5.5', 'balanced'], ['Claude Haiku 5.5', 'fast, cheap'], ['Claude Fable 5.2', 'writing']], efforts: ['low', 'medium', 'high', 'xhigh', 'max'] },
+      agy: { label: 'Gemini · agy', models: [['Gemini 4 Neon', 'long context'], ['Gemini 4 Hydrogen', 'tiny, fast']], efforts: ['low', 'medium', 'high'] },
+      opencode: { label: 'OpenCode', models: [['DeepSeek V4.1 Flash', 'free'], ['Big Pickle', 'free']], efforts: [] }
+    };
+    var A = function (name, provider, model, effort, status, busy, prompt) { return { name: name, provider: provider, model: model, effort: effort, status: status, busy: busy, prompt: prompt }; };
+    var D = {
+      biz: { id: 'business', name: 'BUSINESS', lead: A('biz-lead', 'claude', 'Claude Opus 5.5', 'high', 'PLANNING', 1, 'Break business work into tasks, check research quality, decide pricing.'),
+        emps: [A('analyst', 'claude', 'Claude Sonnet 5.5', 'medium', 'RUNNING', 1, 'Research markets and competitors. Cite every source.'), A('writer', 'agy', 'Gemini 4 Neon', 'low', 'IDLE', 0, 'Write offers, one-pagers and proposals.')],
+        context: [{ file: 'research/pricing-scan.md', meta: 'analyst · Thu 17' }, { file: 'context/pricing-tiers.md', meta: 'biz-lead · Thu 17' }, { file: 'context/waitlist-offer.md', meta: 'writer · Fri 18' }, { file: 'notes/market.md', meta: 'you · Mon 14' }] },
+      mkt: { id: 'marketing', name: 'MARKETING', lead: A('mkt-lead', 'claude', 'Claude Sonnet 5.5', 'high', 'REVIEWING', 1, 'Plan campaigns, review copy against brand voice, approve creatives.'),
+        emps: [A('copy', 'agy', 'Gemini 4 Neon', 'medium', 'RUNNING', 1, 'Write headlines and copy in the brand voice.'), A('ads', 'claude', 'Claude Haiku 5.5', 'medium', 'BLOCKED', 2, 'Ad creatives and specs per platform.'), A('social', 'opencode', 'DeepSeek V4.1 Flash', '', 'IDLE', 0, 'Short social posts from approved copy.')],
+        context: [{ file: 'brand-voice.md', meta: 'you · Dec 2' }, { file: 'context/pricing-tiers.md', meta: 'shared from BUSINESS' }, { file: 'campaigns/2026-q4.md', meta: 'mkt-lead · Dec 10' }] },
+      dev: { id: 'dev', name: 'DEV', lead: A('dev-lead', 'claude', 'Claude Opus 5.5', 'xhigh', 'REVIEWING', 1, 'Write the contract first, split work into briefs, review every diff before merge.'),
+        emps: [A('frontend', 'claude', 'Claude Sonnet 5.5', 'medium', 'RUNNING', 1, 'Build UI in React + TypeScript. Follow CONTRACT.md and the design tokens.'), A('backend', 'claude', 'Claude Haiku 5.5', 'low', 'RUNNING', 1, 'Build APIs and data models. Write a test for every endpoint.'), A('tester', 'opencode', 'DeepSeek V4.1 Flash', '', 'RUNNING', 1, 'Run and write tests. Report each failure with its log and steps to reproduce.'), A('docs', 'agy', 'Gemini 4 Hydrogen', 'low', 'IDLE', 0, 'Keep the README and changelog up to date.')],
+        context: [{ file: 'CONTRACT.md', meta: 'dev-lead · Wed 16' }, { file: 'stack.md', meta: 'you · Dec 1' }, { file: 'decisions.log', meta: 'dev-lead · today' }, { file: 'context/pricing-tiers.md', meta: 'shared from BUSINESS' }] }
+    };
+    var d = D[st.dept];
+    var all = [d.lead].concat(d.emps).map(function (a, i) { return Object.assign({}, a, st.ov[st.dept + ':' + i] || {}); });
+    var line = function (a) { return a.model + (a.effort ? ' · ' + a.effort : ''); };
+    var card = function (a, i) {
+      var m = a.busy === 2 ? [2.6, 2.6, '#FF3B42'] : (a.busy ? [2.6, 2.6, '#F2F2F2'] : [3, 0.9, '#8C8C8C']);
+      return { erx: m[0], ery: m[1], eye: m[2], tip: i === 0 ? '#D71921' : '#F2F2F2', name: a.name, modelLine: line(a), status: a.status, statusColor: a.busy === 2 ? '#FF3B42' : (a.busy ? '#F2F2F2' : '#8C8C8C'),
+        pressed: i === st.idx ? 'true' : 'false', border: i === st.idx ? '#FF3B42' : '#2A2A2A', pick: function () { self.setState({ idx: i }); } };
+    };
+    var cur = all[st.idx] || all[0];
+    var curCard = card(cur, st.idx);
+    var key = st.dept + ':' + st.idx;
+    var set = function (patch) { var o = Object.assign({}, st.ov); o[key] = Object.assign({}, o[key] || {}, patch); self.setState({ ov: o }); };
+    var P = PROV[cur.provider];
+    var tabs = [['biz', 'BUSINESS'], ['mkt', 'MARKETING'], ['dev', 'DEV']].map(function (t) {
+      var on = st.dept === t[0];
+      return { name: t[1], pressed: on ? 'true' : 'false', bg: on ? '#F2F2F2' : 'transparent', color: on ? '#000000' : '#BDBDBD', pick: function () { self.setState({ dept: t[0], idx: 0 }); } };
+    });
+    var providers = Object.keys(PROV).map(function (k) {
+      var on = cur.provider === k;
+      return { label: PROV[k].label, pressed: on ? 'true' : 'false', border: on ? '#F2F2F2' : '#2A2A2A', bg: on ? '#F2F2F2' : 'transparent', color: on ? '#000000' : '#F2F2F2',
+        pick: function () { var e = PROV[k].efforts; set({ provider: k, model: PROV[k].models[0][0], effort: e.length ? (e.indexOf('medium') >= 0 ? 'medium' : e[0]) : '' }); } };
+    });
+    var models = P.models.map(function (m) {
+      var on = cur.model === m[0];
+      return { name: m[0], note: m[1], pressed: on ? 'true' : 'false', border: on ? '#FF3B42' : '#2A2A2A', bg: on ? '#141414' : 'transparent', pick: function () { set({ model: m[0] }); } };
+    });
+    var dots = ['●○○○○', '●●○○○', '●●●○○', '●●●●○', '●●●●●'];
+    var efforts = ['low', 'medium', 'high', 'xhigh', 'max'].map(function (n, i) {
+      var ok = P.efforts.indexOf(n) >= 0, on = ok && cur.effort === n;
+      return { name: n, dots: dots[i], disabled: !ok, pressed: on ? 'true' : 'false', border: on ? '#F2F2F2' : '#2A2A2A', bg: on ? '#F2F2F2' : 'transparent', color: on ? '#000000' : '#F2F2F2', opacity: ok ? 1 : 0.3, pick: function () { set({ effort: n }); } };
+    });
+    var effortNote = cur.provider === 'opencode' ? 'Free OpenCode models have no effort setting.' : (cur.provider === 'agy' ? 'Gemini via agy: low, medium or high.' : 'Higher effort thinks longer and uses more tokens.');
+    return {
+      tabs: tabs, dept: { id: d.id, name: d.name, count: all.length, context: d.context },
+      lead: card(all[0], 0), emps: all.slice(1).map(function (a, i) { return card(a, i + 1); }),
+      cur: { name: cur.name, roleLabel: st.idx === 0 ? 'LEADER' : 'EMPLOYEE', isLead: st.idx === 0, canEdit: st.dept === 'dev', prompt: cur.prompt, erx: curCard.erx, ery: curCard.ery, eye: curCard.eye, tip: curCard.tip },
+      presets: [['Team lead', 'Split the work into tasks, give each to the right employee, check the results, and hand finished work to the next department.'], ['Frontend dev', 'Build UI in React + TypeScript. Follow CONTRACT.md and the design tokens.'], ['Backend dev', 'Build APIs and data models. Write a test for every endpoint.'], ['Tester', 'Run and write tests. Report each failure with its log and steps to reproduce.'], ['Code reviewer', 'Review every diff for bugs and unclear code. Approve it or ask for changes.'], ['Researcher', 'Research markets and competitors. Cite every source.'], ['Copywriter', 'Write headlines and copy in the brand voice.'], ['Docs writer', 'Keep the README and changelog up to date.']].map(function (p) {
+        var on = cur.prompt === p[1];
+        return { name: p[0], pressed: on ? 'true' : 'false', border: on ? '#F2F2F2' : '#2A2A2A', bg: on ? '#F2F2F2' : 'transparent', color: on ? '#000000' : '#F2F2F2', pick: function () { set({ prompt: p[1] }); } };
+      }),
+      onPrompt: function (ev) { set({ prompt: ev.target.value }); },
+      providers: providers, models: models, efforts: efforts, effortNote: effortNote
+    };
+  }
+}
+</script>
+</body>
+</html>

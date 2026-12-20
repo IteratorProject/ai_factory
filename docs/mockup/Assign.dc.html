@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>AI Factory – New project</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Doto:wght@500;900&amp;family=Space+Grotesk:wght@300;400;500&amp;family=Space+Mono:wght@400;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#000}
+a{color:#F2F2F2;text-decoration:none}a:hover{color:#FFFFFF}
+.dots{background-image:radial-gradient(#1E1E1E 1.2px,transparent 1.7px);background-size:18px 18px}
+.rail{flex:0 0 72px;display:flex;flex-direction:column;align-items:center}
+@media (max-width:720px){.rail{flex:1 1 100%;flex-direction:row;justify-content:space-around}}
+.navi{width:44px;height:44px;display:flex;align-items:center;justify-content:center;border-radius:22px;color:#8C8C8C}
+.navi:hover{background:#1A1A1A;color:#F2F2F2}
+.fld{background:#141414;color:#F2F2F2;border:none;border-left:3px solid #2A2A2A;padding:14px 18px;font-family:'Space Mono',monospace;font-size:15px;line-height:1.6;width:100%;box-sizing:border-box;resize:vertical}
+.fld:focus{outline:none;border-left-color:#D71921}
+button{cursor:pointer}button:focus-visible,a:focus-visible,input[type=checkbox]:focus-visible{outline:2px solid #D71921;outline-offset:2px}
+</style>
+</helmet>
+<div class="dots" style="min-height: 900px; background-color: #000000; color: #F2F2F2; font-family: 'Space Grotesk', sans-serif; display: flex; flex-wrap: wrap; gap: 16px; box-sizing: border-box; padding: 16px">
+
+<nav class="rail" aria-label="Main" style="background: #0E0E0E; border-radius: 36px; padding: 16px 0; gap: 10px; box-sizing: border-box">
+<svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true" style="margin-bottom: 14px"><circle cx="17" cy="17" r="14" fill="none" stroke="#F2F2F2" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="0 5.5"></circle><circle cx="17" cy="17" r="3.2" fill="#F2F2F2"></circle></svg>
+<a class="navi" href="Main.dc.html" aria-label="Home"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"></rect><rect x="14" y="3" width="7" height="7" rx="1.5"></rect><rect x="3" y="14" width="7" height="7" rx="1.5"></rect><rect x="14" y="14" width="7" height="7" rx="1.5"></rect></svg></a>
+<a class="navi" href="Assign.dc.html" aria-label="New project" style="background: #F2F2F2; color: #000000"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg></a>
+<a class="navi" href="Department.dc.html" aria-label="Departments"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"></path></svg></a>
+<div style="flex-grow: 1"></div>
+<div style="font-family: 'Doto', monospace; font-weight: 900; font-size: 22px; line-height: 1; text-align: center">22<br>44</div>
+<div style="font-family: 'Space Mono', monospace; font-size: 10px; letter-spacing: .12em; color: #8C8C8C; margin-bottom: 4px">SAT 19</div>
+</nav>
+
+<main style="flex: 999 1 560px; min-width: 0; padding: 40px 24px 16px; display: flex; flex-direction: column; align-items: center; box-sizing: border-box; position: relative">
+<div style="width: 100%; max-width: 1120px; display: flex; flex-direction: column; gap: 28px">
+
+<div style="display: flex; flex-direction: column; align-items: center; gap: 16px; text-align: center">
+<h1 style="margin: 0; font-family: 'Doto', monospace; font-weight: 900; font-size: 64px; line-height: 1; letter-spacing: .02em">NEW PROJECT</h1>
+<div style="display: flex; align-items: center; gap: 12px; font-family: 'Space Mono', monospace; font-size: 12px; letter-spacing: .14em">
+<span style="color: {{ s1color }}">1 BRIEF</span><span style="width: 32px; border-top: 2px dotted #4A4A4A"></span><span style="color: {{ s2color }}">2 DEPARTMENTS</span>
+</div>
+</div>
+
+<div style="display: flex; flex-wrap: wrap; gap: 28px; align-items: flex-start">
+<div style="flex: 1 1 560px; min-width: 0">
+<sc-if value="{{ isBrief }}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; flex-direction: column; gap: 22px">
+<div style="display: flex; flex-direction: column; gap: 8px"><label for="what" style="font-family: 'Space Mono', monospace; font-size: 12px; letter-spacing: .16em; color: #8C8C8C">WHAT IS THE WORK?</label><input id="what" class="fld" type="text" defaultValue="Launch PaperTrade v2"></div>
+<div style="display: flex; flex-direction: column; gap: 8px"><label for="goal" style="font-family: 'Space Mono', monospace; font-size: 12px; letter-spacing: .16em; color: #8C8C8C">WHY? THE GOAL</label><textarea id="goal" class="fld" rows="2" defaultValue="Get the first 500 waitlist sign-ups before the public launch."></textarea></div>
+<div style="display: flex; flex-direction: column; gap: 8px" role="group" aria-labelledby="donelbl"><span id="donelbl" style="font-family: 'Space Mono', monospace; font-size: 12px; letter-spacing: .16em; color: #8C8C8C">DONE WHEN · one checkable item per line</span>
+<sc-for list="{{ doneItems }}" as="it" hint-placeholder-count="3"><div style="display: flex; align-items: center; gap: 10px"><span style="font-family: 'Doto', monospace; font-weight: 900; font-size: 20px; width: 32px; color: #8C8C8C">{{ it.num }}</span><input class="fld" type="text" aria-label="{{ it.label }}" value="{{ it.text }}" onChange="{{ it.change }}" placeholder="e.g. Landing page is live at /v2" style="flex: 1 1 auto; min-width: 0"><button type="button" aria-label="{{ it.removeLabel }}" onClick="{{ it.remove }}" style="width: 44px; height: 44px; flex: 0 0 44px; border-radius: 50%; border: 1px solid #2A2A2A; background: transparent; color: #8C8C8C; font-size: 18px">×</button></div></sc-for>
+<button type="button" onClick="{{ addItem }}" style="align-self: flex-start; margin-left: 42px; min-height: 40px; padding: 0 16px; border-radius: 999px; border: 1px dashed #4A4A4A; background: transparent; color: #F2F2F2; font-family: 'Space Mono', monospace; font-size: 13px">+ Add item</button>
+</div>
+<div style="display: flex; flex-direction: column; gap: 8px" role="group" aria-labelledby="linkslbl"><span id="linkslbl" style="font-family: 'Space Mono', monospace; font-size: 12px; letter-spacing: .16em; color: #8C8C8C">USE DATA FROM OTHER PROJECTS · optional</span>
+<div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center">
+<sc-for list="{{ linked }}" as="lk" hint-placeholder-count="1"><span style="display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 6px 0 14px; border-radius: 999px; background: #141414; border: 1px solid #2A2A2A; font-family: 'Space Mono', monospace; font-size: 13px"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#8C8C8C" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"></path><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"></path></svg>{{ lk.name }}<button type="button" aria-label="{{ lk.removeLabel }}" onClick="{{ lk.remove }}" style="width: 30px; height: 30px; border-radius: 50%; border: none; background: transparent; color: #8C8C8C; font-size: 16px">×</button></span></sc-for>
+<sc-for list="{{ linkable }}" as="lb" hint-placeholder-count="2"><button type="button" onClick="{{ lb.add }}" style="min-height: 40px; padding: 0 14px; border-radius: 999px; border: 1px dashed #4A4A4A; background: transparent; color: #BDBDBD; font-family: 'Space Mono', monospace; font-size: 13px">+ {{ lb.name }}</button></sc-for>
+</div>
+<span style="font-size: 13px; color: #8C8C8C">Agents can also ask other projects for data while they work. You will see it on the project page.</span>
+</div>
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 14px">
+<span style="font-family: 'Space Mono', monospace; font-size: 13px; color: #8C8C8C"><span style="color: #F2F2F2">@</span> attach files · brief.md, competitors.csv</span>
+<button type="button" onClick="{{ next }}" disabled="{{ cantNext }}" style="opacity: {{ nextOpacity }}; min-height: 48px; padding: 0 24px; border-radius: 999px; border: none; background: #F2F2F2; color: #000000; font-family: 'Space Mono', monospace; font-size: 14px; font-weight: 700">Next: departments →</button>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{ isRoute }}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 18px">
+<p style="margin: 0; font-size: 18px; line-height: 1.5; color: #D0D0D0; text-align: center">The dispatcher read your brief and suggests this order. Untick a department to leave it out.</p>
+<div style="background: #0E0E0E; border-radius: 24px; padding: 8px 20px">
+<sc-for list="{{ depts }}" as="d" hint-placeholder-count="3">
+<label style="display: flex; align-items: center; gap: 16px; padding: 16px 0; border-bottom: 1px solid #1A1A1A; cursor: pointer">
+<input type="checkbox" checked="{{ d.on }}" onChange="{{ d.toggle }}" style="width: 20px; height: 20px; accent-color: #D71921; flex: 0 0 auto">
+<span style="font-family: 'Doto', monospace; font-weight: 900; font-size: 26px; width: 40px; color: {{ d.numColor }}">{{ d.num }}</span>
+<span style="display: flex; flex-direction: column; gap: 4px"><span style="font-family: 'Space Mono', monospace; font-size: 14px; letter-spacing: .16em">{{ d.name }}</span><span style="font-size: 15px; color: #BDBDBD">{{ d.why }}</span></span>
+</label>
+</sc-for>
+</div>
+<div style="display: flex; justify-content: space-between; align-items: center; gap: 12px">
+<button type="button" onClick="{{ back }}" style="min-height: 48px; padding: 0 22px; border-radius: 999px; border: 1px solid #2A2A2A; background: transparent; color: #F2F2F2; font-family: 'Space Mono', monospace; font-size: 14px">← Brief</button>
+<a href="Tracker.dc.html" style="min-height: 48px; display: inline-flex; align-items: center; padding: 0 24px; border-radius: 999px; background: #F2F2F2; color: #000000; font-family: 'Space Mono', monospace; font-size: 14px; font-weight: 700">Start project ⏎</a>
+</div>
+</div>
+</sc-if>
+</div>
+<aside style="flex: 1 1 320px; max-width: 400px; display: flex; flex-direction: column; gap: 16px">
+<div style="background: #0E0E0E; border-radius: 28px; padding: 24px; display: flex; flex-direction: column; align-items: center; gap: 14px; text-align: center">
+<svg width="150" height="150" viewBox="0 0 160 160" aria-hidden="true"><circle cx="80" cy="80" r="74" fill="none" stroke="#4A4A4A" stroke-width="3" stroke-linecap="round" stroke-dasharray="0 9"></circle><circle cx="80" cy="80" r="62" fill="none" stroke="#2A2A2A" stroke-width="2" stroke-linecap="round" stroke-dasharray="0 6"></circle><g transform="translate(40 36) scale(2)"><line x1="20" y1="4" x2="20" y2="10" stroke="#F2F2F2" stroke-width="2"></line><circle cx="20" cy="4" r="3" fill="#D71921"></circle><rect x="5" y="10" width="30" height="26" rx="10" fill="#F2F2F2"></rect><rect x="9" y="15" width="22" height="14" rx="6" fill="#000000"></rect><circle cx="15" cy="22" r="2.6" fill="#F2F2F2"></circle><circle cx="25" cy="22" r="2.6" fill="#F2F2F2"></circle></g></svg>
+<div style="display: flex; flex-direction: column; gap: 4px"><span style="font-family: 'Space Mono', monospace; font-size: 13px; letter-spacing: .18em">DISPATCHER</span><span style="font-family: 'Space Mono', monospace; font-size: 12px; color: #8C8C8C">Claude Sonnet 5.5 · medium</span></div>
+<p style="margin: 0; background: #141414; border-radius: 16px; padding: 14px 16px; font-size: 15px; line-height: 1.5; color: #D0D0D0; text-align: left">Tell me what you want and how we will know it is done. I will pick the departments for you.</p>
+</div>
+<div style="background: #0E0E0E; border-radius: 28px; padding: 22px 24px; display: flex; flex-direction: column; gap: 14px">
+<span style="font-family: 'Space Mono', monospace; font-size: 11px; letter-spacing: .16em; color: #8C8C8C">WHAT HAPPENS NEXT</span>
+<div style="display: flex; align-items: center; gap: 14px"><span style="font-family: 'Doto', monospace; font-weight: 900; font-size: 24px; width: 36px">01</span><span style="font-size: 15px">You write the brief</span></div>
+<div style="display: flex; align-items: center; gap: 14px"><span style="font-family: 'Doto', monospace; font-weight: 900; font-size: 24px; width: 36px; color: #8C8C8C">02</span><span style="font-size: 15px; color: #BDBDBD">I suggest the departments</span></div>
+<div style="display: flex; align-items: center; gap: 14px"><span style="font-family: 'Doto', monospace; font-weight: 900; font-size: 24px; width: 36px; color: #8C8C8C">03</span><span style="font-size: 15px; color: #BDBDBD">Each lead plans the tasks</span></div>
+</div>
+<div style="background: #0E0E0E; border-radius: 28px; padding: 22px 24px; display: flex; flex-direction: column; gap: 10px; font-size: 14px; line-height: 1.45">
+<span style="font-family: 'Space Mono', monospace; font-size: 11px; letter-spacing: .16em; color: #8C8C8C">A GOOD DONE-WHEN ITEM</span>
+<div style="display: flex; gap: 10px"><span style="font-family: 'Space Mono', monospace">✓</span><span>Landing page is live at /v2 with a working form</span></div>
+<div style="display: flex; gap: 10px; color: #BDBDBD"><span style="font-family: 'Space Mono', monospace; color: #FF3B42">✕</span><span>Make a nice landing page</span></div>
+<span style="font-size: 13px; color: #8C8C8C">Each item can be checked with a yes or no.</span>
+</div>
+</aside>
+</div>
+
+</div>
+<svg width="1241" height="1001" viewBox="0 0 1241 1001" preserveAspectRatio="none" style="position: absolute; left: -34px; top: -133px; width: 1241px; height: 1001px; overflow: visible; fill: none; stroke: #8a8378; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round"><path d="M932 961 C898.3 961 864.8 959 831 959 C804.1 959 775.7 961.8 749 959 C742.6 958.3 736.4 956 730 955 C713 952.5 695.7 952.1 679 948 C647.2 940.2 617 926.9 586 917 C540 902.2 491.9 894.4 446 879 C439.6 876.9 392.8 858.4 386 855 C366.6 845.4 348.6 833.1 329 824 C299.9 810.5 269.8 799.2 243 781 C234.6 775.3 226.1 769.2 219 762 C214.4 757.3 211.5 750.8 207 746 C194 732.1 176.5 723.3 162 711 C155.2 705.2 149.4 698.3 143 692 C130.7 680 118.7 667.6 106 656 C99.9 650.4 92.8 645.9 87 640 C73.8 626.5 60.3 607.7 50 592 C38.5 574.5 40.4 573.3 32 554 C19.3 524.9 6.7 493.6 1 462 C-2.7 441.4 0 417.9 0 397 C0 376.3 0 358.1 6 338 C12.8 315.6 26.3 295.8 40 277 C64.6 243.1 97.7 221 129 194 C137 187.1 143.5 178.1 152 172 C160.2 166.2 170.4 163.4 179 158 C193.6 148.8 196.3 142.7 212 135 C220.2 131 229.6 129.6 238 126 C246.2 122.5 253.7 117.3 262 114 C269.7 111 278.3 110 286 107 C294.3 103.7 302 99 310 95 C326.3 86.9 343.2 80.1 360 73 C372.9 67.6 394 56.4 408 52 C429.5 45.2 452.2 41.5 474 36 C481.8 34 489.2 30.4 497 29 C506.5 27.3 516.5 28.8 526 27 C534.9 25.4 543.1 20.7 552 19 C554.7 18.5 610.1 15.1 611 15 C621.5 13.5 631.6 9.7 642 8 C656.8 5.6 681.7 4.4 697 3 C730.1 -0.1 762.7 0 796 0 C803 0 810 0 817 0 C823.3 0 830.3 -1.9 836 0 C851.1 5 860.1 21.1 874 29 C891.6 39 913.8 39.3 931 50 C937.6 54.1 942.1 61.6 948 67 C954.7 73 962.1 78.2 969 84 C1010.7 118.8 1034.4 140.9 1065 186 C1084.3 214.5 1106.8 242.1 1124 272 C1129.3 281.3 1132.8 291.7 1138 301 C1144 311.7 1152.1 321.2 1158 332 C1170 354.1 1172.1 364.9 1181 387 C1184.8 396.4 1190.1 405.3 1193 415 C1195.8 424.3 1195.4 434.6 1198 444 C1203.2 462.7 1212.4 480.2 1217 499 C1219.2 508.2 1219.5 517.9 1222 527 C1224.5 536.2 1230.3 544.7 1232 554 C1234.9 570.4 1231.1 587.6 1234 604 C1235.5 612.8 1239.8 621.2 1241 630 C1244.4 655.8 1242.4 718.2 1232 742 C1229.1 748.7 1224.2 754.4 1221 761 C1207.8 787.8 1196.1 814.9 1174 836 C1155.3 853.8 1131.9 861.8 1111 876 C1107.7 878.2 1105.2 881.6 1102 884 C1095.8 888.7 1088.4 891.5 1082 896 C1067.2 906.4 1052 916.7 1037 927 C1001.3 951.5 965.6 983.7 924 998 C917.7 1000.2 877.4 1003.3 871 1001 C868.7 1000.2 867.1 997.6 865 996 C858.3 990.9 850.8 987 844 982 C830.2 971.9 818.3 957 800 957" vector-effect="non-scaling-stroke"></path></svg></main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1060}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { step: 1, links: ['PaperTrade v1'], sel: { biz: true, dev: true, mkt: true }, done: ['Pricing tiers are decided', 'Landing page is live with a working waitlist form', 'Ads have run for 2 weeks'] }; }
+  renderVals() {
+    var self = this, st = this.state, n = 0;
+    var list = [
+      { id: 'biz', name: 'BUSINESS', why: 'Decide the pricing tiers first.' },
+      { id: 'dev', name: 'DEV', why: 'Build the landing page and the waitlist form.' },
+      { id: 'mkt', name: 'MARKETING', why: 'Run the 2-week ad campaign.' }
+    ];
+    var depts = list.map(function (d) {
+      var on = !!st.sel[d.id]; if (on) n++;
+      return Object.assign({}, d, { on: on, num: on ? '0' + n : '--', numColor: on ? '#F2F2F2' : '#4A4A4A',
+        toggle: function () { var s = Object.assign({}, st.sel); s[d.id] = !s[d.id]; self.setState({ sel: s }); } });
+    });
+    return {
+      isBrief: st.step === 1, isRoute: st.step === 2,
+      s1color: st.step === 1 ? '#F2F2F2' : '#8C8C8C', s2color: st.step === 2 ? '#F2F2F2' : '#8C8C8C',
+      next: function () { self.setState({ step: 2 }); }, back: function () { self.setState({ step: 1 }); },
+      depts: depts,
+      doneItems: st.done.map(function (t, i) {
+        return { num: (i < 9 ? '0' : '') + (i + 1), text: t, label: 'Done-when item ' + (i + 1), removeLabel: 'Remove item ' + (i + 1),
+          change: function (ev) { var d = st.done.slice(); d[i] = ev.target.value; self.setState({ done: d }); },
+          remove: function () { var d = st.done.slice(); d.splice(i, 1); self.setState({ done: d }); } };
+      }),
+      linked: st.links.map(function (n) { return { name: n, removeLabel: 'Remove ' + n, remove: function () { self.setState({ links: st.links.filter(function (x) { return x !== n; }) }); } }; }),
+      linkable: ['PaperTrade v1', 'turbo-tails trailer', 'Freelance pricing plan'].filter(function (n) { return st.links.indexOf(n) < 0; }).map(function (n) { return { name: n, add: function () { self.setState({ links: st.links.concat([n]) }); } }; }),
+      addItem: function () { self.setState({ done: st.done.concat(['']) }); },
+      cantNext: st.done.filter(function (t) { return t.trim(); }).length === 0 || st.done.some(function (t) { return !t.trim(); }),
+      nextOpacity: (st.done.length && st.done.every(function (t) { return t.trim(); })) ? 1 : 0.4
+    };
+  }
+}
+</script>
+</body>
+</html>

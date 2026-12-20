@@ -1,0 +1,133 @@
+# AI Factory: build contract (phase 1, UI with mock data)
+
+Every worker codes strictly against this file, `src/types.ts`, `src/catalog.ts` and `src/store/api.ts`.
+Do not edit those four files. Edit only the files your brief owns.
+
+## What the app is
+A desktop app (Tauri 2 + React 19 + TypeScript + Vite, state in zustand) where the user hands projects to an
+"AI factory". Departments (Business, Marketing, Dev) each have one leader agent and some employee agents.
+Phase 1 shows a UI the user can click through. All data is mock and lives in the store (persisted to localStorage).
+No network, no real agents.
+
+The visual reference for every screen is `docs/mockup/*.dc.html`: plain HTML with inline styles. Port its look
+to React. Ignore its `<x-dc>`, `<sc-for>`, `<sc-if>`, `{{ }}` and `DCLogic` template syntax, and ignore any absolutely
+positioned `<svg … preserveAspectRatio="none">` (those are the user's pen notes, not UI).
+
+## Design rules (from the user; do not break them)
+1. Keep it simple: one screen answers one question. Hide detail behind a "Show tasks" toggle or another page.
+2. Projects are the top level. No department "load" or agent statistics on Home.
+3. No calendar or timeline layouts. A project's steps are a vertical list of department cards.
+4. Titles are UPPERCASE in Doto (`var(--font-dot)`, weight 900).
+5. Colours: green `var(--green)` = done, white `var(--fg)` = working, red `var(--red-text)` = needs you,
+   dark `var(--s4)` = waiting. Only one accent: red. Use the CSS variables in `src/theme/tokens.css`, never new hex values.
+6. Every progress number says what it measures ("PROJECT PROGRESS", "2 of 4 tasks done").
+7. The brief is: what, goal, done-when as separate items (never one free-text box). No priority or deadline.
+8. Chat with a lead is its own screen.
+9. Buttons are real `<button>` elements (min height 36px, main actions 44px+), icons are inline SVG, never emoji.
+   Icon-only buttons have `aria-label`.
+10. Styling: inline `style={{…}}` objects or a CSS module next to the component. No CSS framework.
+
+## Rules of the domain (enforced by the store)
+- One agent belongs to one department and has one role. `departmentId` and `role` never change.
+- Work goes between departments without user approval, but the sending department's lead reviews it first
+  (UI text says "reviewed by <lead>").
+- Cross-project data: an agent may ask another project for data (`DataRequest`). That project's lead decides what to
+  share. Shared data is read-only. Only agents of a project (agent.departmentId is in project.steps) may write that
+  project's context.
+- Effort must be one of `EFFORTS[provider]`, or `null` when that list is empty.
+
+## Files and owners
+| Path | Owner |
+|---|---|
+| `CONTRACT.md`, `src/types.ts`, `src/catalog.ts`, `src/store/api.ts`, `src/theme/tokens.css`, `src/main.tsx`, `src-tauri/**` | lead |
+| `src/components/**` | T1 component kit |
+| `src/store/store.ts`, `src/store/mock.ts`, `src/store/selectors.ts`, `src/store/*.test.ts` | T2 store |
+| `src/App.tsx`, `src/shell/**` | T3 shell |
+| `src/screens/Home.tsx` (+ `Home.test.tsx`) | T4 |
+| `src/screens/NewProject.tsx` (+ test) | T5 |
+| `src/screens/Project.tsx` (+ test) | T6 |
+| `src/screens/LeadChat.tsx` (+ test) | T7 |
+| `src/screens/Departments.tsx` (+ test) | T8 |
+
+## Store (`src/store/store.ts`)
+```ts
+export const useFactory: UseBoundStore<StoreApi<FactoryState>>; // zustand create<FactoryState>()(persist(...))
+export const MOCK_DATA: FactoryData;                              // re-exported from mock.ts
+```
+- Persist key `ai-factory-v1` (localStorage). Persist data and route, not functions.
+- Use it in components as `const projects = useFactory((s) => s.projects)` and `useFactory((s) => s.navigate)`.
+- Ids for new things: `${prefix}-${Date.now().toString(36)}-${counter}`.
+
+## Selectors (`src/store/selectors.ts`)
+Pure functions over `FactoryData` (no hooks):
+```ts
+projectProgress(d: FactoryData, projectId: string): Progress      // over all tasks of the project; pct = round(done/total*100), 0 when no tasks
+departmentProgress(d, projectId, departmentId): Progress
+stepState(d, projectId, departmentId): 'done' | 'working' | 'needs_you' | 'waiting'
+   // needs_you if any task needs_you; else done if all done (and >0); else working if any working or done; else waiting
+projectState(d, projectId): ProjectState
+   // needs_you if any NeedsYou item or task needs_you; done if all tasks done and every doneWhen item done;
+   // review if all tasks done but a doneWhen item is open; planning if no task is working or done; else working
+projectHeadline(d, projectId): string
+   // one plain sentence: summaries of the working steps, plus "<Dept> is waiting for you." when needed
+leadOf(d, departmentId): Agent
+projectLeads(d, projectId): Agent[]   // the lead of each step, in step order
+chatOf(d, projectId, departmentId): LeadChat   // an empty chat when none exists
+dataRequestsFor(d, projectId): DataRequest[]   // requests made by this project's agents
+```
+
+## Mock data (`src/store/mock.ts`)
+Port the names and texts from the mockup:
+- Departments `business` (BUSINESS/BIZ), `marketing` (MARKETING/MKT), `dev` (DEV).
+- Agents: business: `biz-lead` (claude-opus-5-5, high), `analyst` (claude-sonnet-5-5, medium), `writer` (gemini-4-neon, low);
+  marketing: `mkt-lead` (claude-sonnet-5-5, high), `copy` (gemini-4-neon, medium), `ads` (claude-haiku-5-5, medium, blocked), `social` (deepseek-v4.1-flash, null, idle);
+  dev: `dev-lead` (claude-opus-5-5, xhigh), `frontend` (claude-sonnet-5-5, medium), `backend` (claude-haiku-5-5, low), `tester` (deepseek-v4.1-flash, null), `docs` (gemini-4-hydrogen, low, idle).
+- Projects: `papertrade-v2` "PaperTrade v2 launch" (business → dev → marketing, 10 tasks: 4 done, 3 working, 1 needs_you, 2 waiting; doneWhen 3 items, first done),
+  `turbo-tails` "turbo-tails trailer" (dev → marketing, all tasks done, doneWhen has 1 open item "You approve the store page" → state review),
+  `freelance-pricing` "Freelance pricing plan" (business only, planning),
+  `papertrade-v1` "PaperTrade v1" (all done, context has 'analytics/events.md' and 'brand/logo.svg').
+- NeedsYou: papertrade-v2 / marketing / ads: "I need your logo and brand colours to make the ads." (upload).
+  turbo-tails / marketing / mkt-lead: "The store page is finished and waits for your review." (review).
+- Chats and data requests as in `docs/mockup/LeadChat.dc.html` and `Tracker.dc.html`.
+
+## Components (`src/components/`, export all from `src/components/index.ts`)
+```ts
+DotBar(props: { progress: Progress; dots?: number /*30*/; size?: number /*6*/ })
+  // row of dots: done green, working fg, needsYou red, rest s4. role="img", aria-label "4 of 10 tasks done"
+RobotAvatar(props: { size?: number /*44*/; mood: 'working' | 'done' | 'idle' | 'blocked'; leader?: boolean;
+  badge?: 'done' | 'working' | 'needs_you' | null; title?: string })
+  // the robot from the mockup: antenna tip red when leader, eyes: working round fg, done squint green,
+  // idle flat grey, blocked round red. Badge = small circle bottom-right with ✓ / ● / ! (green / fg / red).
+  // aria-hidden unless title is given (then role="img" aria-label={title})
+Button(props: ButtonHTMLAttributes & { variant?: 'primary' | 'outline' | 'dashed' | 'ghost'; size?: 'md' | 'sm' })
+  // pill. primary: fg background, black text, bold. outline: s4 border. dashed: dashed mute border. md 44px, sm 36px
+Card(props: { tone?: 'default' | 'alert'; padding?: number | string; style?; children })
+  // s1 background, radius --r-card-lg. alert: red-bg background + red border
+Label(props: { children; as?: 'span' | 'h2' | 'h3'; style? })      // mono 12px uppercase grey, letter-spacing .16em
+DotTitle(props: { children; size?: number /*52*/; as?: 'h1' | 'h2'; muted?: boolean })  // Doto 900 uppercase
+StatusIcon(props: { status: TaskStatus })   // ✓ green / ● fg / ! red / ○ grey, aria-hidden
+StatusText(props: { status: TaskStatus | 'done' })  // DONE / WORKING / NEEDS YOU / WAITING, mono 12px, coloured
+PromptBox(props: { children; footer?: ReactNode })   // s2 background, 3px red left border, OpenCode look
+KeyHint(props: { keys: string; label: string })      // "<white>ctrl+p</white> <grey>commands</grey>"
+```
+
+## Shell (`src/App.tsx`, `src/shell/`)
+- `App` = full-height flex row on `.dots` background with 16px padding: `Rail` (72px pill column) + `<main>` that renders
+  the screen for `route.name`: home → `screens/Home`, new → `screens/NewProject`, project → `screens/Project`,
+  chat → `screens/LeadChat`, departments → `screens/Departments`. Each screen is a default export with no props
+  that reads the route and data from the store. `<main>` scrolls; the rail does not.
+- Rail: logo (dotted circle), buttons Home / New project / Departments (active = fg background, black icon),
+  spacer, live clock in Doto (HH over MM) and the day ("SAT 19").
+- Keys: `ctrl+p` (also `cmd+p`) opens `CommandPalette`; `n` opens New project when focus is not in an input/textarea;
+  `Escape` closes the palette.
+- `CommandPalette`: modal over a dimmed page, OpenCode style: search input, list of commands (Go home, New project,
+  Departments, "Open <project name>" for each project), arrow keys move, Enter runs, click runs.
+
+## Screens (wave 2)
+Each screen file is a default export, reads the store, and ports its mockup:
+- Home ← `docs/mockup/Main.dc.html`; NewProject ← `Assign.dc.html`; Project ← `Tracker.dc.html`;
+  LeadChat ← `LeadChat.dc.html`; Departments ← `Department.dc.html`.
+- Screens navigate only with `navigate(route)`. Content max width ~880–1120px, centred, wraps on narrow windows.
+
+## Checks every task must pass
+`pnpm typecheck && pnpm test && pnpm build` in the repo root.

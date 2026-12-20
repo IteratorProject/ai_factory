@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>AI Factory – Home</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Doto:wght@500;900&amp;family=Space+Grotesk:wght@300;400;500&amp;family=Space+Mono:wght@400;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#000}
+a{color:#F2F2F2;text-decoration:none}a:hover{color:#FFFFFF}
+.dots{background-image:radial-gradient(#1E1E1E 1.2px,transparent 1.7px);background-size:18px 18px}
+.rail{flex:0 0 72px;display:flex;flex-direction:column;align-items:center}
+@media (max-width:720px){.rail{flex:1 1 100%;flex-direction:row;justify-content:space-around}}
+.navi{width:44px;height:44px;display:flex;align-items:center;justify-content:center;border-radius:22px;color:#8C8C8C}
+.navi:hover{background:#1A1A1A;color:#F2F2F2}
+.card:hover{background:#141414}
+.live{animation:pulse 1.1s ease-in-out infinite alternate}
+@keyframes pulse{from{opacity:.3}to{opacity:1}}
+@media (prefers-reduced-motion: reduce){.live{animation:none}}
+a:focus-visible{outline:2px solid #D71921;outline-offset:2px}
+</style>
+</helmet>
+<div class="dots" style="min-height: 900px; background-color: #000000; color: #F2F2F2; font-family: 'Space Grotesk', sans-serif; display: flex; flex-wrap: wrap; gap: 16px; box-sizing: border-box; padding: 16px">
+
+<nav class="rail" aria-label="Main" style="background: #0E0E0E; border-radius: 36px; padding: 16px 0; gap: 10px; box-sizing: border-box">
+<svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true" style="margin-bottom: 14px"><circle cx="17" cy="17" r="14" fill="none" stroke="#F2F2F2" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="0 5.5"></circle><circle cx="17" cy="17" r="3.2" fill="#F2F2F2"></circle></svg>
+<a class="navi" href="Main.dc.html" aria-label="Home" style="background: #F2F2F2; color: #000000"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"></rect><rect x="14" y="3" width="7" height="7" rx="1.5"></rect><rect x="3" y="14" width="7" height="7" rx="1.5"></rect><rect x="14" y="14" width="7" height="7" rx="1.5"></rect></svg></a>
+<a class="navi" href="Assign.dc.html" aria-label="New project"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg></a>
+<a class="navi" href="Department.dc.html" aria-label="Departments"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"></path></svg></a>
+<div style="flex-grow: 1"></div>
+<div style="font-family: 'Doto', monospace; font-weight: 900; font-size: 22px; line-height: 1; text-align: center">22<br>44</div>
+<div style="font-family: 'Space Mono', monospace; font-size: 10px; letter-spacing: .12em; color: #8C8C8C; margin-bottom: 4px">SAT 19</div>
+</nav>
+
+<main style="flex: 999 1 560px; min-width: 0; padding: 28px 32px 16px; display: flex; flex-direction: column; gap: 40px; box-sizing: border-box; max-width: 1240px">
+
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 24px">
+<div style="display: flex; flex-direction: column; gap: 14px">
+<div style="font-family: 'Space Mono', monospace; font-size: 12px; letter-spacing: .18em; color: #8C8C8C">SATURDAY · 19 DECEMBER</div>
+<h1 style="margin: 0; font-family: 'Doto', monospace; font-weight: 900; font-size: 56px; line-height: 1.05; letter-spacing: .02em">GOOD EVENING,<br><span style="color: #8C8C8C">PYAMWONG.</span></h1>
+</div>
+<a href="Assign.dc.html" style="min-height: 48px; display: inline-flex; align-items: center; gap: 10px; padding: 0 24px; border-radius: 999px; background: #F2F2F2; color: #000000; font-family: 'Space Mono', monospace; font-size: 14px; font-weight: 700; letter-spacing: .06em">+ NEW PROJECT</a>
+</div>
+
+<section style="display: flex; flex-direction: column; gap: 14px">
+<h2 style="margin: 0; display: flex; align-items: center; gap: 10px; font-family: 'Space Mono', monospace; font-size: 13px; font-weight: 400; letter-spacing: .18em"><span class="live" style="width: 8px; height: 8px; border-radius: 50%; background: #D71921"></span>NEEDS YOU · 2</h2>
+<div style="background: #0E0E0E; border: 1px solid #3A1214; border-radius: 24px; padding: 8px 20px">
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px 18px; padding: 14px 0; border-bottom: 1px solid #1A1A1A">
+<span style="flex: 1 1 420px; font-size: 17px; line-height: 1.4"><span style="color: #8C8C8C">PaperTrade v2 launch ·</span> Marketing needs your logo and brand colours to make the ads.</span>
+<a href="Tracker.dc.html" style="min-height: 44px; display: inline-flex; align-items: center; padding: 0 20px; border-radius: 999px; background: #F2F2F2; color: #000000; font-family: 'Space Mono', monospace; font-size: 13px">Answer</a>
+</div>
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px 18px; padding: 14px 0">
+<span style="flex: 1 1 420px; font-size: 17px; line-height: 1.4"><span style="color: #8C8C8C">turbo-tails trailer ·</span> The store page is finished and waits for your review.</span>
+<a href="Tracker.dc.html" style="min-height: 44px; display: inline-flex; align-items: center; padding: 0 20px; border-radius: 999px; background: #F2F2F2; color: #000000; font-family: 'Space Mono', monospace; font-size: 13px">Review</a>
+</div>
+</div>
+</section>
+
+<section style="display: flex; flex-direction: column; gap: 14px">
+<h2 style="margin: 0; font-family: 'Space Mono', monospace; font-size: 13px; font-weight: 400; letter-spacing: .18em; color: #8C8C8C">PROJECTS · 3</h2>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px">
+<sc-for list="{{ projects }}" as="p" hint-placeholder-count="3">
+<a class="card" href="Tracker.dc.html" style="background: #0E0E0E; border-radius: 28px; padding: 24px; display: flex; flex-direction: column; gap: 18px">
+<span style="display: flex; justify-content: space-between; align-items: center; font-family: 'Space Mono', monospace; font-size: 11px; letter-spacing: .16em"><span style="display: inline-flex; align-items: center; gap: 8px; color: {{ p.stateColor }}"><span style="width: 7px; height: 7px; border-radius: 50%; background: {{ p.stateColor }}"></span>{{ p.state }}</span><span style="color: #8C8C8C">{{ p.age }}</span></span>
+<span style="display: flex; flex-direction: column; gap: 8px"><span style="font-size: 24px; line-height: 1.2">{{ p.name }}</span><span style="font-size: 15px; line-height: 1.45; color: #BDBDBD">{{ p.now }}</span></span>
+<span style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-family: 'Space Mono', monospace; font-size: 12px">
+<sc-for list="{{ p.steps }}" as="s" hint-placeholder-count="3"><span style="display: inline-flex; align-items: center; gap: 8px"><sc-if value="{{ s.line }}" hint-placeholder-val="{{ false }}"><span style="width: 14px; border-top: 2px dotted #4A4A4A"></span></sc-if><span style="color: {{ s.color }}">{{ s.icon }} {{ s.name }}</span></span></sc-for>
+</span>
+<span style="display: flex; flex-direction: column; gap: 8px; border-top: 1px solid #1A1A1A; padding-top: 14px">
+<span style="display: flex; justify-content: space-between; font-family: 'Space Mono', monospace; font-size: 12px; color: #8C8C8C"><span>{{ p.stepText }}</span><span><span style="color: #3DDC84">{{ p.doneText }}</span></span></span>
+<span style="display: flex; gap: 3px"><sc-for list="{{ p.bar }}" as="b" hint-placeholder-count="30"><span style="flex: 1 1 0; max-width: 6px; height: 6px; border-radius: 50%; background: {{ b }}"></span></sc-for></span>
+</span>
+</a>
+</sc-for>
+</div>
+</section>
+
+<footer style="display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 18px; font-family: 'Space Mono', monospace; font-size: 12px; color: #8C8C8C"><span><span style="color: #F2F2F2">n</span> new project</span><span><span style="color: #F2F2F2">ctrl+p</span> commands</span></footer>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  renderVals() {
+    var ST = { done: ['✓', '#3DDC84'], work: ['●', '#F2F2F2'], wait: ['○', '#8C8C8C'], stuck: ['!', '#FF3B42'] };
+    var steps = function (list) { return list.map(function (s, i) { return { name: s[0], icon: ST[s[1]][0], color: ST[s[1]][1], line: i > 0 }; }); };
+    var bar = function (done, work, stuck, total) {
+      var n = 30, out = [], c = [[done, '#3DDC84'], [work, '#F2F2F2'], [stuck, '#FF3B42']], k = 0;
+      c.forEach(function (x) { var m = Math.round(x[0] / total * n); for (var i = 0; i < m && k < n; i++, k++) out.push(x[1]); });
+      while (k++ < n) out.push('#2A2A2A');
+      return out;
+    };
+    return { projects: [
+      { name: 'PaperTrade v2 launch', state: 'NEEDS YOU', stateColor: '#FF3B42', age: '4 days', now: 'Dev is building the landing page. Marketing waits for your brand assets.',
+        steps: steps([['Business', 'done'], ['Dev', 'work'], ['Marketing', 'stuck']]), stepText: 'Step 2 of 3', doneText: '4 of 10 tasks done', bar: bar(4, 3, 1, 10) },
+      { name: 'turbo-tails trailer', state: 'NEEDS YOU', stateColor: '#FF3B42', age: '6 days', now: 'Trailer and store page are done. Waiting for your review.',
+        steps: steps([['Dev', 'done'], ['Marketing', 'done']]), stepText: 'Your review', doneText: '9 of 9 tasks done', bar: bar(9, 0, 0, 9) },
+      { name: 'Freelance pricing plan', state: 'WORKING', stateColor: '#F2F2F2', age: 'today', now: 'Business lead is planning the research.',
+        steps: steps([['Business', 'work']]), stepText: 'Step 1 of 1', doneText: '0 of 5 tasks done', bar: bar(0, 1, 0, 5) }
+    ] };
+  }
+}
+</script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Doto:wght@500;900&amp;family=Space+Grotesk:wght@300;400;500&amp;family=Space+Mono:wght@400;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#000}
+a{color:#F2F2F2;text-decoration:none}a:hover{color:#FFFFFF}
+.dots{background-image:radial-gradient(#1E1E1E 1.2px,transparent 1.7px);background-size:18px 18px}
+.rail{flex:0 0 72px;display:flex;flex-direction:column;align-items:center}
+@media (max-width:720px){.rail{flex:1 1 100%;flex-direction:row;justify-content:space-around}}
+.navi{width:44px;height:44px;display:flex;align-items:center;justify-content:center;border-radius:22px;color:#8C8C8C}
+.navi:hover{background:#1A1A1A;color:#F2F2F2}
+.card:hover{background:#141414}
+.live{animation:pulse 1.1s ease-in-out infinite alternate}
+@keyframes pulse{from{opacity:.3}to{opacity:1}}
+@media (prefers-reduced-motion: reduce){.live{animation:none}}
+a:focus-visible{outline:2px solid #D71921;outline-offset:2px}
+</style>
+</helmet>
+<div class="dots" style="min-height: 900px; background-color: #000000; color: #F2F2F2; font-family: 'Space Grotesk', sans-serif; display: flex; flex-wrap: wrap; gap: 16px; box-sizing: border-box; padding: 16px">
+
+<nav class="rail" aria-label="Main" style="background: #0E0E0E; border-radius: 36px; padding: 16px 0; gap: 10px; box-sizing: border-box">
+<svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true" style="margin-bottom: 14px"><circle cx="17" cy="17" r="14" fill="none" stroke="#F2F2F2" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="0 5.5"></circle><circle cx="17" cy="17" r="3.2" fill="#F2F2F2"></circle></svg>
+<a class="navi" href="Main.dc.html" aria-label="Home" style="background: #F2F2F2; color: #000000"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"></rect><rect x="14" y="3" width="7" height="7" rx="1.5"></rect><rect x="3" y="14" width="7" height="7" rx="1.5"></rect><rect x="14" y="14" width="7" height="7" rx="1.5"></rect></svg></a>
+<a class="navi" href="Assign.dc.html" aria-label="New project"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg></a>
+<a class="navi" href="Department.dc.html" aria-label="Departments"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"></path></svg></a>
+<div style="flex-grow: 1"></div>
+<div style="font-family: 'Doto', monospace; font-weight: 900; font-size: 22px; line-height: 1; text-align: center">22<br>44</div>
+<div style="font-family: 'Space Mono', monospace; font-size: 10px; letter-spacing: .12em; color: #8C8C8C; margin-bottom: 4px">SAT 19</div>
+</nav>
+
+<main style="flex: 999 1 560px; min-width: 0; padding: 28px 32px 16px; display: flex; flex-direction: column; gap: 40px; box-sizing: border-box; max-width: 1240px">
+
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 24px">
+<div style="display: flex; flex-direction: column; gap: 14px">
+<div style="font-family: 'Space Mono', monospace; font-size: 12px; letter-spacing: .18em; color: #8C8C8C">SATURDAY · 19 DECEMBER</div>
+<h1 style="margin: 0; font-family: 'Doto', monospace; font-weight: 900; font-size: 56px; line-height: 1.05; letter-spacing: .02em">GOOD EVENING,<br><span style="color: #8C8C8C">PYAMWONG.</span></h1>
+</div>
+<a href="Assign.dc.html" style="min-height: 48px; display: inline-flex; align-items: center; gap: 10px; padding: 0 24px; border-radius: 999px; background: #F2F2F2; color: #000000; font-family: 'Space Mono', monospace; font-size: 14px; font-weight: 700; letter-spacing: .06em">+ NEW PROJECT</a>
+</div>
+
+<section style="display: flex; flex-direction: column; gap: 14px">
+<h2 style="margin: 0; display: flex; align-items: center; gap: 10px; font-family: 'Space Mono', monospace; font-size: 13px; font-weight: 400; letter-spacing: .18em"><span class="live" style="width: 8px; height: 8px; border-radius: 50%; background: #D71921"></span>NEEDS YOU · 2</h2>
+<div style="background: #0E0E0E; border: 1px solid #3A1214; border-radius: 24px; padding: 8px 20px">
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px 18px; padding: 14px 0; border-bottom: 1px solid #1A1A1A">
+<span style="flex: 1 1 420px; font-size: 17px; line-height: 1.4"><span style="color: #8C8C8C">PaperTrade v2 launch ·</span> Marketing needs your logo and brand colours to make the ads.</span>
+<a href="Tracker.dc.html" style="min-height: 44px; display: inline-flex; align-items: center; padding: 0 20px; border-radius: 999px; background: #F2F2F2; color: #000000; font-family: 'Space Mono', monospace; font-size: 13px">Answer</a>
+</div>
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px 18px; padding: 14px 0">
+<span style="flex: 1 1 420px; font-size: 17px; line-height: 1.4"><span style="color: #8C8C8C">turbo-tails trailer ·</span> The store page is finished and waits for your review.</span>
+<a href="Tracker.dc.html" style="min-height: 44px; display: inline-flex; align-items: center; padding: 0 20px; border-radius: 999px; background: #F2F2F2; color: #000000; font-family: 'Space Mono', monospace; font-size: 13px">Review</a>
+</div>
+</div>
+</section>
+
+<section style="display: flex; flex-direction: column; gap: 14px">
+<h2 style="margin: 0; font-family: 'Space Mono', monospace; font-size: 13px; font-weight: 400; letter-spacing: .18em; color: #8C8C8C">PROJECTS · 3</h2>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px">
+<sc-for list="{{ projects }}" as="p" hint-placeholder-count="3">
+<a class="card" href="Tracker.dc.html" style="background: #0E0E0E; border-radius: 28px; padding: 24px; display: flex; flex-direction: column; gap: 18px">
+<span style="display: flex; justify-content: space-between; align-items: center; font-family: 'Space Mono', monospace; font-size: 11px; letter-spacing: .16em"><span style="display: inline-flex; align-items: center; gap: 8px; color: {{ p.stateColor }}"><span style="width: 7px; height: 7px; border-radius: 50%; background: {{ p.stateColor }}"></span>{{ p.state }}</span><span style="color: #8C8C8C">{{ p.age }}</span></span>
+<span style="display: flex; flex-direction: column; gap: 8px"><span style="font-size: 24px; line-height: 1.2">{{ p.name }}</span><span style="font-size: 15px; line-height: 1.45; color: #BDBDBD">{{ p.now }}</span></span>
+<span style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-family: 'Space Mono', monospace; font-size: 12px">
+<sc-for list="{{ p.steps }}" as="s" hint-placeholder-count="3"><span style="display: inline-flex; align-items: center; gap: 8px"><sc-if value="{{ s.line }}" hint-placeholder-val="{{ false }}"><span style="width: 14px; border-top: 2px dotted #4A4A4A"></span></sc-if><span style="color: {{ s.color }}">{{ s.icon }} {{ s.name }}</span></span></sc-for>
+</span>
+<span style="display: flex; flex-direction: column; gap: 8px; border-top: 1px solid #1A1A1A; padding-top: 14px">
+<span style="display: flex; justify-content: space-between; font-family: 'Space Mono', monospace; font-size: 12px; color: #8C8C8C"><span>{{ p.stepText }}</span><span><span style="color: #3DDC84">{{ p.doneText }}</span></span></span>
+<span style="display: flex; gap: 3px"><sc-for list="{{ p.bar }}" as="b" hint-placeholder-count="30"><span style="flex: 1 1 0; max-width: 6px; height: 6px; border-radius: 50%; background: {{ b }}"></span></sc-for></span>
+</span>
+</a>
+</sc-for>
+</div>
+</section>
+
+<footer style="display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 18px; font-family: 'Space Mono', monospace; font-size: 12px; color: #8C8C8C"><span><span style="color: #F2F2F2">n</span> new project</span><span><span style="color: #F2F2F2">ctrl+p</span> commands</span></footer>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  renderVals() {
+    var ST = { done: ['✓', '#F2F2F2'], work: ['●', '#F2F2F2'], wait: ['○', '#8C8C8C'], stuck: ['!', '#FF3B42'] };
+    var steps = function (list) { return list.map(function (s, i) { return { name: s[0], icon: ST[s[1]][0], color: ST[s[1]][1], line: i > 0 }; }); };
+    return { projects: [
+      { name: 'PaperTrade v2 launch', state: 'NEEDS YOU', stateColor: '#FF3B42', age: '4 days', now: 'Dev is building the landing page. Marketing waits for your brand assets.',
+        steps: steps([['Business', 'done'], ['Dev', 'work'], ['Marketing', 'stuck']]), stepText: 'Step 2 of 3', pct: 62 },
+      { name: 'turbo-tails trailer', state: 'NEEDS YOU', stateColor: '#FF3B42', age: '6 days', now: 'Trailer and store page are done. Waiting for your review.',
+        steps: steps([['Dev', 'done'], ['Marketing', 'done']]), stepText: 'Review', pct: 95 },
+      { name: 'Freelance pricing plan', state: 'WORKING', stateColor: '#F2F2F2', age: 'today', now: 'Business lead is planning the research.',
+        steps: steps([['Business', 'work']]), stepText: 'Step 1 of 1', pct: 10 }
+    ] };
+  }
+}
+</script>
+</body>
+</html>

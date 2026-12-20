@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>AI Factory – Chat with a lead</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Doto:wght@500;900&amp;family=Space+Grotesk:wght@300;400;500&amp;family=Space+Mono:wght@400;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#000}
+a{color:#F2F2F2;text-decoration:none}a:hover{color:#FFFFFF}
+.dots{background-image:radial-gradient(#1E1E1E 1.2px,transparent 1.7px);background-size:18px 18px}
+.rail{flex:0 0 72px;display:flex;flex-direction:column;align-items:center}
+@media (max-width:720px){.rail{flex:1 1 100%;flex-direction:row;justify-content:space-around}}
+.navi{width:44px;height:44px;display:flex;align-items:center;justify-content:center;border-radius:22px;color:#8C8C8C}
+.navi:hover{background:#1A1A1A;color:#F2F2F2}
+.msg{background:transparent;border:none;color:#F2F2F2;font-family:'Space Mono',monospace;font-size:15px;flex:1 1 auto;min-width:0;min-height:44px}
+.msg:focus{outline:none}.msg::placeholder{color:#8C8C8C}
+button{cursor:pointer}button:focus-visible,a:focus-visible{outline:2px solid #D71921;outline-offset:2px}
+</style>
+</helmet>
+<div class="dots" style="min-height: 900px; background-color: #000000; color: #F2F2F2; font-family: 'Space Grotesk', sans-serif; display: flex; flex-wrap: wrap; gap: 16px; box-sizing: border-box; padding: 16px">
+
+<nav class="rail" aria-label="Main" style="background: #0E0E0E; border-radius: 36px; padding: 16px 0; gap: 10px; box-sizing: border-box">
+<svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true" style="margin-bottom: 14px"><circle cx="17" cy="17" r="14" fill="none" stroke="#F2F2F2" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="0 5.5"></circle><circle cx="17" cy="17" r="3.2" fill="#F2F2F2"></circle></svg>
+<a class="navi" href="Main.dc.html" aria-label="Home" style="background: #F2F2F2; color: #000000"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"></rect><rect x="14" y="3" width="7" height="7" rx="1.5"></rect><rect x="3" y="14" width="7" height="7" rx="1.5"></rect><rect x="14" y="14" width="7" height="7" rx="1.5"></rect></svg></a>
+<a class="navi" href="Assign.dc.html" aria-label="New project"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg></a>
+<a class="navi" href="Department.dc.html" aria-label="Departments"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"></path></svg></a>
+<div style="flex-grow: 1"></div>
+<div style="font-family: 'Doto', monospace; font-weight: 900; font-size: 22px; line-height: 1; text-align: center">22<br>44</div>
+<div style="font-family: 'Space Mono', monospace; font-size: 10px; letter-spacing: .12em; color: #8C8C8C; margin-bottom: 4px">SAT 19</div>
+</nav>
+
+<main style="flex: 999 1 560px; min-width: 0; padding: 20px 16px 8px; display: flex; flex-direction: column; gap: 20px; box-sizing: border-box">
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px">
+<div style="font-family: 'Space Mono', monospace; font-size: 12px; letter-spacing: .16em; color: #8C8C8C"><a href="Main.dc.html" style="color: #8C8C8C">HOME</a> / <a href="Tracker.dc.html" style="color: #8C8C8C">PAPERTRADE V2 LAUNCH</a> / CHAT</div>
+<a href="Tracker.dc.html" style="min-height: 40px; display: inline-flex; align-items: center; padding: 0 16px; border-radius: 999px; border: 1px solid #2A2A2A; font-family: 'Space Mono', monospace; font-size: 12px">← Back to project</a>
+</div>
+
+<div style="display: flex; flex-wrap: wrap; gap: 16px; align-items: stretch; flex: 1 1 auto">
+
+<aside style="flex: 1 1 260px; max-width: 320px; display: flex; flex-direction: column; gap: 8px">
+<h2 style="margin: 0 0 6px; font-family: 'Space Mono', monospace; font-size: 12px; font-weight: 400; letter-spacing: .16em; color: #8C8C8C">LEADS ON THIS PROJECT</h2>
+<sc-for list="{{ leads }}" as="l" hint-placeholder-count="3">
+<button type="button" onClick="{{ l.pick }}" aria-pressed="{{ l.pressed }}" style="text-align: left; background: {{ l.bg }}; border: 1px solid {{ l.border }}; border-radius: 20px; padding: 14px; display: flex; gap: 12px; align-items: center; color: #F2F2F2; font-family: 'Space Grotesk', sans-serif">
+<span style="position: relative; width: 40px; height: 40px; flex: 0 0 40px"><svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><line x1="20" y1="4" x2="20" y2="10" stroke="#F2F2F2" stroke-width="2"></line><circle cx="20" cy="4" r="3" fill="#D71921"></circle><rect x="5" y="10" width="30" height="26" rx="10" fill="#F2F2F2"></rect><rect x="9" y="15" width="22" height="14" rx="6" fill="#000000"></rect><ellipse cx="15" cy="22" rx="{{ l.erx }}" ry="{{ l.ery }}" fill="{{ l.eye }}"></ellipse><ellipse cx="25" cy="22" rx="{{ l.erx }}" ry="{{ l.ery }}" fill="{{ l.eye }}"></ellipse></svg></span>
+<span style="display: flex; flex-direction: column; gap: 3px; min-width: 0"><span style="display: flex; gap: 8px; align-items: baseline"><span style="font-family: 'Space Mono', monospace; font-size: 14px">{{ l.name }}</span><span style="font-family: 'Space Mono', monospace; font-size: 10px; letter-spacing: .12em; color: {{ l.stateColor }}">{{ l.state }}</span></span><span style="font-size: 13px; color: #8C8C8C; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ l.last }}</span></span>
+</button>
+</sc-for>
+</aside>
+
+<section style="flex: 999 1 520px; min-width: 0; background: #0E0E0E; border-radius: 28px; padding: 22px 24px; display: flex; flex-direction: column; gap: 16px; box-sizing: border-box">
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 16px; border-bottom: 1px solid #1A1A1A; padding-bottom: 16px">
+<svg width="56" height="56" viewBox="0 0 40 40" aria-hidden="true"><line x1="20" y1="4" x2="20" y2="10" stroke="#F2F2F2" stroke-width="2"></line><circle cx="20" cy="4" r="3" fill="#D71921"></circle><rect x="5" y="10" width="30" height="26" rx="10" fill="#F2F2F2"></rect><rect x="9" y="15" width="22" height="14" rx="6" fill="#000000"></rect><ellipse cx="15" cy="22" rx="{{ cur.erx }}" ry="{{ cur.ery }}" fill="{{ cur.eye }}"></ellipse><ellipse cx="25" cy="22" rx="{{ cur.erx }}" ry="{{ cur.ery }}" fill="{{ cur.eye }}"></ellipse></svg>
+<div style="display: flex; flex-direction: column; gap: 4px; flex: 1 1 240px">
+<h1 style="margin: 0; font-family: 'Doto', monospace; font-weight: 900; font-size: 36px; line-height: 1; letter-spacing: .02em">{{ cur.title }}</h1>
+<span style="font-family: 'Space Mono', monospace; font-size: 12px; color: #8C8C8C">{{ cur.model }}</span>
+</div>
+<div style="display: flex; flex-direction: column; align-items: flex-end; gap: 4px; font-family: 'Space Mono', monospace; font-size: 12px"><span style="color: {{ cur.stateColor }}">{{ cur.state }}</span><span style="color: {{ cur.doneColor }}">{{ cur.doneText }}</span></div>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 12px; flex: 1 1 auto; min-height: 320px">
+<sc-for list="{{ msgs }}" as="m" hint-placeholder-count="4">
+<sc-if value="{{ m.isEvent }}" hint-placeholder-val="{{ false }}"><div style="align-self: center; display: flex; align-items: center; gap: 8px; border: 1px dashed #4A4A4A; border-radius: 999px; padding: 6px 14px; font-family: 'Space Mono', monospace; font-size: 12px; color: #BDBDBD"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"></path><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"></path></svg>{{ m.text }}<span style="color: {{ m.statusColor }}">{{ m.status }}</span></div></sc-if>
+<sc-if value="{{ m.isMsg }}" hint-placeholder-val="{{ true }}"><div style="display: flex; justify-content: {{ m.justify }}"><div style="max-width: 72%; background: {{ m.bg }}; color: {{ m.color }}; border-radius: 18px; padding: 12px 16px; font-size: 16px; line-height: 1.5"><span style="display: block; font-family: 'Space Mono', monospace; font-size: 10px; letter-spacing: .12em; color: {{ m.whoColor }}; margin-bottom: 4px">{{ m.who }}</span>{{ m.text }}</div></div></sc-if>
+</sc-for>
+</div>
+
+<div style="display: flex; flex-wrap: wrap; gap: 6px"><sc-for list="{{ quick }}" as="q" hint-placeholder-count="3"><button type="button" onClick="{{ q.pick }}" style="min-height: 34px; padding: 0 12px; border-radius: 999px; border: 1px dashed #4A4A4A; background: transparent; color: #BDBDBD; font-family: 'Space Mono', monospace; font-size: 12px">{{ q.text }}</button></sc-for></div>
+<div style="background: #141414; border-left: 3px solid #D71921; padding: 12px 14px 12px 18px; display: flex; flex-direction: column; gap: 8px">
+<div style="display: flex; align-items: center; gap: 10px"><input class="msg" type="text" aria-label="{{ cur.inputLabel }}" placeholder="{{ cur.placeholder }}" value="{{ draft }}" onChange="{{ onDraft }}" onKeyDown="{{ onKey }}"><button type="button" onClick="{{ send }}" style="min-height: 44px; padding: 0 20px; border-radius: 999px; border: none; background: #F2F2F2; color: #000000; font-family: 'Space Mono', monospace; font-size: 13px; font-weight: 700">Send ⏎</button></div>
+<span style="font-family: 'Space Mono', monospace; font-size: 11px; color: #8C8C8C">changes apply to this project only · the lead reviews work before it goes to another department</span>
+</div>
+</section>
+</div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { cur: 'dev', draft: '', msgs: {
+      biz: [['lead', 'Pricing is done: Free, Pro $9, Team $29. I reviewed it before sending it to Dev and Marketing.'], ['event', 'analyst asked Freelance pricing plan for its competitor list', 'shared']],
+      dev: [['lead', 'The landing page is about half done. Next is the pricing table, then the waitlist form.'], ['you', 'Put the waitlist form above the pricing table.'], ['lead', 'OK. I moved the form up and told frontend. The tests will check the new order.'], ['event', 'dev-lead asked PaperTrade v1 for its analytics event list', 'shared'], ['lead', 'I used the event list from PaperTrade v1, so v2 tracks sign-ups the same way.']],
+      mkt: [['lead', 'Ad copy is being written. The ads agent needs your logo and brand colours before it can make the creatives.'], ['event', 'mkt-lead asked turbo-tails trailer for its last campaign results', 'waiting']]
+    } };
+  }
+  renderVals() {
+    var self = this, st = this.state, G = '#3DDC84';
+    var L = {
+      biz: { name: 'biz-lead', dept: 'BUSINESS', model: 'Claude Opus 5.5 · high · Business', st: 'DONE', stc: G, eyes: [3, 1, G], done: '3 of 3 tasks done', dc: G },
+      dev: { name: 'dev-lead', dept: 'DEV', model: 'Claude Opus 5.5 · xhigh · Dev', st: 'WORKING', stc: '#F2F2F2', eyes: [2.6, 2.6, '#F2F2F2'], done: '1 of 4 tasks done', dc: '#8C8C8C' },
+      mkt: { name: 'mkt-lead', dept: 'MARKETING', model: 'Claude Sonnet 5.5 · high · Marketing', st: 'NEEDS YOU', stc: '#FF3B42', eyes: [2.6, 2.6, '#FF3B42'], done: '0 of 3 tasks done', dc: '#8C8C8C' }
+    };
+    var reply = { biz: 'Got it. I will redo the pricing, review it, and tell Dev and Marketing what changed.', dev: 'Got it. I will update the plan and tell the team. You will see the change in the task list.', mkt: 'Got it. I will change the campaign plan and keep you posted.' };
+    var c = L[st.cur];
+    var send = function () {
+      var t = (self.state.draft || '').trim(); if (!t) return;
+      var m = Object.assign({}, self.state.msgs); m[self.state.cur] = m[self.state.cur].concat([['you', t], ['lead', reply[self.state.cur]]]);
+      self.setState({ msgs: m, draft: '' });
+    };
+    var leads = ['biz', 'dev', 'mkt'].map(function (k) {
+      var x = L[k], on = k === st.cur, last = st.msgs[k].filter(function (m) { return m[0] !== 'event'; }).slice(-1)[0];
+      return { name: x.name, state: x.st, stateColor: x.stc, erx: x.eyes[0], ery: x.eyes[1], eye: x.eyes[2], last: last ? last[1] : '', pressed: on ? 'true' : 'false',
+        bg: on ? '#141414' : '#0A0A0A', border: on ? '#F2F2F2' : '#1A1A1A', pick: function () { self.setState({ cur: k, draft: '' }); } };
+    });
+    var msgs = st.msgs[st.cur].map(function (m) {
+      if (m[0] === 'event') return { isEvent: true, isMsg: false, text: m[1] + ' ·', status: m[2] === 'shared' ? '✓ shared, read-only' : '… waiting for their lead', statusColor: m[2] === 'shared' ? G : '#F2F2F2' };
+      var you = m[0] === 'you';
+      return { isEvent: false, isMsg: true, text: m[1], who: you ? 'YOU' : c.name.toUpperCase(), justify: you ? 'flex-end' : 'flex-start', bg: you ? '#F2F2F2' : '#1A1A1A', color: you ? '#000000' : '#F2F2F2', whoColor: you ? '#4A4A4A' : '#8C8C8C' };
+    });
+    return {
+      leads: leads, msgs: msgs, draft: st.draft,
+      cur: { title: c.name.toUpperCase(), model: c.model, state: c.st, stateColor: c.stc, doneText: c.done, doneColor: c.dc, erx: c.eyes[0], ery: c.eyes[1], eye: c.eyes[2], inputLabel: 'Message to ' + c.name, placeholder: 'Tell ' + c.name + ' what to change…' },
+      quick: ['Explain what you are doing', 'Pause this step', 'Change the plan'].map(function (q) { return { text: q, pick: function () { self.setState({ draft: q + ': ' }); } }; }),
+      onDraft: function (ev) { self.setState({ draft: ev.target.value }); },
+      onKey: function (ev) { if (ev.key === 'Enter') { ev.preventDefault(); send(); } },
+      send: send
+    };
+  }
+}
+</script>
+</body>
+</html>
