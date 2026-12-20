@@ -128,3 +128,37 @@ describe('useFactory store', () => {
     expect(adsTask.status).toBe('working');
   });
 });
+
+describe('importProject', () => {
+  beforeEach(() => useFactory.getState().resetMock());
+
+  it('creates a read-only imported project from the reviewed plan', () => {
+    const id = useFactory.getState().importProject({
+      name: 'The Iterator Project',
+      goal: 'A learning site.',
+      doneWhen: ['Site builds', ' '],
+      steps: [
+        { departmentId: 'dev', summary: 'Fix the build.', tasks: [{ title: 'Run the build', assigneeId: 'frontend' }, { title: 'Write tests', assigneeId: 'copy' }] },
+        { departmentId: 'marketing', summary: 'Post the article.', tasks: [{ title: 'Write the post', assigneeId: 'copy' }] },
+        { departmentId: 'nope', summary: 'x', tasks: [{ title: 'y', assigneeId: 'z' }] },
+      ],
+      files: [
+        { departmentId: 'marketing', title: 'IteratorProject/cover.png', path: '/home/u/Pictures/IteratorProject/cover.png' },
+        { departmentId: 'business', title: 'x.md', path: '/x.md' },
+      ],
+      source: { folders: [{ path: '/home/u/Projects/iterator-project', role: 'main' }], dispatcher: { model: 'claude-sonnet-5-5', effort: 'medium' } },
+    });
+    const s = useFactory.getState();
+    const p = s.projects.find((x) => x.id === id)!;
+    expect(p.steps.map((x) => x.departmentId)).toEqual(['dev', 'marketing']);
+    expect(p.doneWhen).toHaveLength(1);
+    expect(p.source?.readOnly).toBe(true);
+    expect(p.context).toHaveLength(1);
+    expect(p.context[0]).toMatchObject({ departmentId: 'marketing', author: 'mkt-lead' });
+    const tasks = s.tasks.filter((t) => t.projectId === id);
+    expect(tasks.map((t) => [t.assigneeId, t.status])).toEqual([
+      ['frontend', 'working'], ['dev-lead', 'waiting'], ['copy', 'waiting'],
+    ]);
+    expect(s.chats.filter((c) => c.projectId === id)).toHaveLength(2);
+  });
+});

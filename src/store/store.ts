@@ -2,7 +2,7 @@ import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import { EFFORTS } from '../catalog';
 import type { Agent, Effort, LeadChat, Project, Task } from '../types';
-import type { DepartmentSuggestion, FactoryData, FactoryState, NewProjectInput, WriteResult } from './api';
+import type { DepartmentSuggestion, FactoryData, FactoryState, ImportProjectInput, NewProjectInput, WriteResult } from './api';
 import { MOCK_DATA } from './mock';
 
 export { MOCK_DATA } from './mock';
@@ -145,6 +145,67 @@ export const useFactory = create<FactoryState>()(
           chats: [...prev.chats, ...newChats],
         }));
 
+        return projectId;
+      },
+
+      importProject: (input: ImportProjectInput) => {
+        const state = get();
+        const projectId = nextId('proj');
+        const now = new Date().toISOString();
+        const leadOfDept = (id: string) => state.agents.find((a) => a.departmentId === id && a.role === 'leader');
+        const steps = input.steps.filter(
+          (s) => state.departments.some((d) => d.id === s.departmentId) && s.tasks.some((t) => t.title.trim()),
+        );
+        const tasks: Task[] = [];
+        const chats: LeadChat[] = [];
+        steps.forEach((step, stepIdx) => {
+          const lead = leadOfDept(step.departmentId);
+          step.tasks.filter((t) => t.title.trim()).forEach((t, i) => {
+            const agent = state.agents.find((a) => a.id === t.assigneeId && a.departmentId === step.departmentId);
+            tasks.push({
+              id: nextId('task'),
+              projectId,
+              departmentId: step.departmentId,
+              title: t.title.trim(),
+              assigneeId: agent ? agent.id : lead ? lead.id : t.assigneeId,
+              status: stepIdx === 0 && i === 0 ? 'working' : 'waiting',
+            });
+          });
+          chats.push({
+            projectId,
+            departmentId: step.departmentId,
+            messages: [{
+              id: nextId('msg'),
+              from: 'lead',
+              text: stepIdx === 0
+                ? `I read the scan of the project folder. First: ${step.summary}`
+                : `I read the scan. When the step before me is done: ${step.summary}`,
+              at: now,
+            }],
+          });
+        });
+        const project: Project = {
+          id: projectId,
+          name: input.name.trim(),
+          goal: input.goal.trim(),
+          doneWhen: input.doneWhen.map((t) => t.trim()).filter(Boolean).map((text) => ({ id: nextId('dw'), text, done: false })),
+          steps: steps.map((s) => ({ departmentId: s.departmentId, summary: s.summary.trim() })),
+          linkedProjectIds: [],
+          attachments: [],
+          context: input.files
+            .filter((f) => steps.some((s) => s.departmentId === f.departmentId))
+            .map((f) => ({
+              id: nextId('ctx'),
+              title: f.title,
+              path: f.path,
+              departmentId: f.departmentId,
+              author: leadOfDept(f.departmentId)?.name ?? f.departmentId,
+              updatedAt: now,
+            })),
+          createdAt: now,
+          source: { kind: 'folders', ...input.source, readOnly: true, importedAt: now },
+        };
+        set((prev) => ({ projects: [project, ...prev.projects], tasks: [...prev.tasks, ...tasks], chats: [...prev.chats, ...chats] }));
         return projectId;
       },
 

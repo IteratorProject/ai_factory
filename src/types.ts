@@ -30,6 +30,8 @@ export interface ContextItem {
   title: string;     // file path, e.g. 'context/pricing-tiers.md'
   author: string;    // agent name or 'you'
   updatedAt: string; // ISO date
+  departmentId?: string; // set for project files that belong to one department (e.g. Marketing images)
+  path?: string;         // absolute path when the item is a real file on disk (imported projects)
 }
 
 export interface Department {
@@ -68,6 +70,17 @@ export interface Project {
   attachments: string[];         // file names
   context: ContextItem[];        // project files; only this project's agents may write
   createdAt: string;             // ISO date
+  source?: ProjectSource;        // set when the project was imported from local folders
+}
+
+/** Where an imported project lives on disk. Phase 1: read-only, nothing writes into these folders. */
+export interface ProjectSource {
+  kind: 'folders';
+  folders: { path: string; role: 'main' | 'assets' }[]; // first is the main (code) folder
+  readOnly: true;
+  git?: { remote?: string; branch?: string };
+  dispatcher: { model: string; effort: string };     // who wrote the plan
+  importedAt: string;
 }
 
 export type NeedsYouAction = 'upload' | 'reply' | 'review';
@@ -112,6 +125,7 @@ export interface DataRequest {
 export type Route =
   | { name: 'home' }
   | { name: 'new' }
+  | { name: 'import' }
   | { name: 'project'; projectId: string }
   | { name: 'chat'; projectId: string; departmentId: string }
   | { name: 'departments'; departmentId?: string; agentId?: string };

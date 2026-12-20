@@ -48,6 +48,9 @@ positioned `<svg … preserveAspectRatio="none">` (those are the user's pen note
 | `src/screens/Project.tsx` (+ test) | T6 |
 | `src/screens/LeadChat.tsx` (+ test) | T7 |
 | `src/screens/Departments.tsx` (+ test) | T8 |
+| `src/native/**`, `src-tauri/src/import.rs`, `importProject` in store.ts | lead |
+| `src/screens/ImportProject.tsx` (+ test), the `import` case in `src/App.tsx`, the import command in `CommandPalette.tsx`, the import link in `NewProject.tsx` | T9 |
+| the "PROJECT FOLDER" card in `src/screens/Project.tsx` (+ test) | T10 |
 
 ## Store (`src/store/store.ts`)
 ```ts
@@ -128,6 +131,14 @@ Each screen file is a default export, reads the store, and ports its mockup:
 - Home ← `docs/mockup/Main.dc.html`; NewProject ← `Assign.dc.html`; Project ← `Tracker.dc.html`;
   LeadChat ← `LeadChat.dc.html`; Departments ← `Department.dc.html`.
 - Screens navigate only with `navigate(route)`. Content max width ~880–1120px, centred, wraps on narrow windows.
+
+## Import from local folders (phase 1b)
+- Route `{ name: 'import' }`. The user picks a main (code) folder and optional asset folders.
+- `src/native/import.ts` (lead) talks to Rust: `canImport()`, `pickFolder()`, `scanFolder(path)`, `runDispatcher(scans, departments, agents)`,
+  `resolvePlanFile(scans, planPath)`, `DISPATCHER`. Screens never call `invoke` directly. In tests, mock this module with `vi.mock`.
+- The scan only reads; it skips secret files (.env, keys, credentials, secrets folders), node_modules and build output.
+  The dispatcher is `claude -p` with no tools: it only sees the scan text. Imported projects are read-only (`source.readOnly`).
+- After review, the screen calls `importProject(input)` (see store/api.ts) and navigates to the new project.
 
 ## Checks every task must pass
 `pnpm typecheck && pnpm test && pnpm build` in the repo root.

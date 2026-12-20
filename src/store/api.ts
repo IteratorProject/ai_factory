@@ -1,6 +1,6 @@
 // Store contract. Owned by the lead. T2 implements it in store.ts; screens use only this API.
 import type {
-  Agent, DataRequest, Department, LeadChat, NeedsYou, Project, Route, Task,
+  Agent, DataRequest, Department, LeadChat, NeedsYou, Project, ProjectSource, Route, Task,
 } from '../types';
 
 export interface NewProjectInput {
@@ -10,6 +10,16 @@ export interface NewProjectInput {
   departmentIds: string[];     // in order; becomes project.steps
   linkedProjectIds: string[];
   attachments: string[];
+}
+
+/** A project imported from local folders, after the user reviewed the dispatcher's plan. */
+export interface ImportProjectInput {
+  name: string;
+  goal: string;
+  doneWhen: string[];
+  steps: { departmentId: string; summary: string; tasks: { title: string; assigneeId: string }[] }[]; // in order
+  files: { departmentId: string; title: string; path: string }[];  // title "folder/rel/path", path absolute
+  source: Omit<ProjectSource, 'kind' | 'readOnly' | 'importedAt'>;
 }
 
 export interface DepartmentSuggestion { departmentId: string; reason: string }
@@ -35,6 +45,11 @@ export interface FactoryState extends FactoryData {
   /** Creates the project, one step per department, 1–2 'waiting' tasks per step (first step's first task 'working'),
    *  an opening lead message in each department's chat. Returns the new project id. */
   createProject(input: NewProjectInput): string;
+
+  /** Creates an imported project: steps and tasks from the plan (an assignee outside the department becomes its lead;
+   *  unknown departments and empty steps are dropped), files as project context with author = that department's lead,
+   *  source.readOnly = true, the first task 'working', an opening lead message per step. Returns the new project id. */
+  importProject(input: ImportProjectInput): string;
 
   /** Appends the user's message and a mock reply from that department's lead. Ignores blank text. */
   sendChat(projectId: string, departmentId: string, text: string): void;
