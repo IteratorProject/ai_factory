@@ -1,6 +1,6 @@
 // Store contract. Owned by the lead. T2 implements it in store.ts; screens use only this API.
 import type {
-  Agent, DataRequest, Department, LeadChat, NeedsYou, Project, ProjectSource, Route, Task,
+  Agent, DataRequest, Department, LeadChat, NeedsYou, Project, ProjectRoom, ProjectSource, Route, Task,
 } from '../types';
 
 export interface NewProjectInput {
@@ -34,6 +34,7 @@ export interface FactoryData {
   needsYou: NeedsYou[];
   chats: LeadChat[];
   dataRequests: DataRequest[];
+  rooms: ProjectRoom[];          // projects without an entry have an empty room (see roomOf)
 }
 
 export interface FactoryState extends FactoryData {
@@ -64,6 +65,21 @@ export interface FactoryState extends FactoryData {
   /** Write to a project's context. Allowed only for agents of that project
    *  (agent.departmentId is one of project.steps). Anyone else gets { ok: false }. */
   addProjectContext(projectId: string, title: string, byAgentId: string): WriteResult;
+
+  /** Project room. Appends the user's message; then only the affected leads reply (leads @mentioned by name, else
+   *  leads whose department the text is about, else the first step's lead). If the text asks for a change of
+   *  direction (want / change / instead / focus / pivot / direction / goal / should / stop), or askProposal is true,
+   *  the leads post a DirectionProposal (one open proposal at most; a new one replaces the open one). */
+  sendRoom(projectId: string, text: string, opts?: { askProposal?: boolean }): void;
+
+  /** Apply an open proposal: project goal + done-when change (kept items keep their done flag), each impact's
+   *  addTasks become 'waiting' tasks and dropTaskIds are removed, step summaries become the impact text,
+   *  a DirectionVersion is added, each affected lead's LeadChat gets a lead message about it, and the room gets a
+   *  system message. */
+  applyProposal(projectId: string, proposalId: string): void;
+
+  /** Close an open proposal without changes (status 'kept'), with a system message. */
+  keepDirection(projectId: string, proposalId: string): void;
 
   /** Restore the mock data. */
   resetMock(): void;

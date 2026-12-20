@@ -1,4 +1,5 @@
-import type { Agent, DataRequest, LeadChat, Progress, ProjectState, Task, TaskStatus } from '../types';
+import type { Agent, DataRequest, DirectionProposal, LeadChat, Progress, ProjectRoom, ProjectState, Task, TaskStatus } from '../types';
+import { emptyRoom } from './room';
 import type { FactoryData } from './api';
 
 function computeProgress(tasks: Task[]): Progress {
@@ -120,3 +121,15 @@ export function chatOf(d: FactoryData, projectId: string, departmentId: string):
 export function dataRequestsFor(d: FactoryData, projectId: string): DataRequest[] {
   return d.dataRequests.filter((r) => r.fromProjectId === projectId);
 }
+
+/** The project's room; an empty room (v1 = the project's goal and done-when) when none is stored. */
+export function roomOf(d: FactoryData, projectId: string): ProjectRoom {
+  return d.rooms.find((r) => r.projectId === projectId) ?? emptyRoom(d, projectId);
+}
+
+/** The open direction proposal of a project, if any. */
+export function openProposal(d: FactoryData, projectId: string): DirectionProposal | undefined {
+  return roomOf(d, projectId).proposals.find((p) => p.status === 'open');
+}
+
+export { affectedLeads, roomLeads } from './room';

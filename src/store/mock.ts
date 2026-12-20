@@ -469,4 +469,38 @@ export const MOCK_DATA: FactoryData = {
       sharedItemIds: [],
     },
   ],
+  rooms: [
+    {
+      projectId: 'papertrade-v2',
+      history: [
+        { version: 1, goal: 'Launch PaperTrade v2 with new pricing, a landing page, waitlist sign-up, and a 2-week ad campaign.',
+          doneWhen: ['Pricing tiers approved and shared with Dev and Marketing', 'Landing page and waitlist API live with passing tests', 'Ad creatives approved and 2-week campaign ready to run'],
+          at: '2026-12-16T09:00:00.000Z', note: 'Project started' },
+      ],
+      messages: [
+        { id: 'rm-1', from: 'you', text: 'I want to test the Team plan with small trading clubs first, before the big ad campaign.', at: '2026-12-19T14:02:00.000Z' },
+        { id: 'rm-2', from: 'biz-lead', text: 'From the business side: clubs are a good first market. The Team tier at $29 fits them; I would add a 14-day trial.', at: '2026-12-19T14:03:00.000Z' },
+        { id: 'rm-3', from: 'mkt-lead', text: 'For marketing: then the 2-week campaign should wait. I would start with direct outreach to 20 clubs.', at: '2026-12-19T14:03:30.000Z' },
+        { id: 'rm-4', from: 'biz-lead', text: 'We wrote a proposal for direction v2 (biz-lead, mkt-lead). Nothing changes until you apply it.', at: '2026-12-19T14:04:00.000Z', proposalId: 'prop-1' },
+      ],
+      proposals: [
+        {
+          id: 'prop-1', version: 2,
+          goal: 'Launch PaperTrade v2 for small trading clubs first: sell the Team plan with a 14-day trial and learn from 20 clubs before a public campaign.',
+          doneWhen: [
+            { text: 'Pricing tiers approved and shared with Dev and Marketing', change: 'keep' },
+            { text: 'Landing page and waitlist API live with passing tests', change: 'keep' },
+            { text: 'Ad creatives approved and 2-week campaign ready to run', change: 'remove' },
+            { text: '20 trading clubs contacted and 5 on a Team trial', change: 'add' },
+          ],
+          impacts: [
+            { departmentId: 'business', text: 'Add a 14-day trial to the Team plan and list 20 clubs', addTasks: ['Team trial terms', 'List of 20 trading clubs'], dropTaskIds: [] },
+            { departmentId: 'dev', text: 'Add a "Start Team trial" button to the landing page', addTasks: ['Team trial sign-up'], dropTaskIds: [] },
+            { departmentId: 'marketing', text: 'Pause the public campaign; write outreach messages for clubs', addTasks: ['Club outreach messages'], dropTaskIds: ['t-pt2-10'] },
+          ],
+          status: 'open', at: '2026-12-19T14:04:00.000Z',
+        },
+      ],
+    },
+  ],
 };

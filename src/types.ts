@@ -107,6 +107,31 @@ export interface LeadChat { projectId: string; departmentId: string; messages: C
 
 export type DataRequestStatus = 'waiting' | 'shared' | 'declined';
 
+/** One version of a project's direction (goal + done-when). v1 is what the project started with. */
+export interface DirectionVersion { version: number; goal: string; doneWhen: string[]; at: string; note: string }
+
+/** The leads' proposal for a new direction. Nothing changes until the user applies it. */
+export interface DirectionProposal {
+  id: string;
+  version: number;                                        // the version it would become
+  goal: string;
+  doneWhen: { text: string; change: 'keep' | 'add' | 'remove' }[];
+  impacts: { departmentId: string; text: string; addTasks: string[]; dropTaskIds: string[] }[];
+  status: 'open' | 'applied' | 'kept';
+  at: string;
+}
+
+/** A message in the project room. from = 'you', an agent id (a lead), or 'system'. */
+export interface RoomMessage { id: string; from: string; text: string; at: string; proposalId?: string }
+
+/** The project room: the user and every lead of the project talk about direction. One per project. */
+export interface ProjectRoom {
+  projectId: string;
+  history: DirectionVersion[];   // oldest first; the last one is the current direction
+  messages: RoomMessage[];
+  proposals: DirectionProposal[];
+}
+
 /**
  * An agent in fromProject asks toProject for data.
  * Rule: the lead of toProject decides what to share; shared items are READ-ONLY for fromProject.
@@ -128,6 +153,7 @@ export type Route =
   | { name: 'import' }
   | { name: 'project'; projectId: string }
   | { name: 'chat'; projectId: string; departmentId: string }
+  | { name: 'room'; projectId: string }
   | { name: 'departments'; departmentId?: string; agentId?: string };
 
 /** Derived (selectors), never stored. */

@@ -51,6 +51,8 @@ positioned `<svg … preserveAspectRatio="none">` (those are the user's pen note
 | `src/native/**`, `src-tauri/src/import.rs`, `importProject` in store.ts | lead |
 | `src/screens/ImportProject.tsx` (+ test), the `import` case in `src/App.tsx`, the import command in `CommandPalette.tsx`, the import link in `NewProject.tsx` | T9 |
 | the "PROJECT FOLDER" card in `src/screens/Project.tsx` (+ test) | T10 |
+| `src/store/room.ts`, room actions in store.ts, `roomOf`/`openProposal` selectors | lead |
+| `src/screens/ProjectRoom.tsx` (+ test), the `room` case in App.tsx, the room button on Project.tsx, the direction pill on Home.tsx | T11 |
 
 ## Store (`src/store/store.ts`)
 ```ts
@@ -139,6 +141,13 @@ Each screen file is a default export, reads the store, and ports its mockup:
 - The scan only reads; it skips secret files (.env, keys, credentials, secrets folders), node_modules and build output.
   The dispatcher is `claude -p` with no tools: it only sees the scan text. Imported projects are read-only (`source.readOnly`).
 - After review, the screen calls `importProject(input)` (see store/api.ts) and navigates to the new project.
+
+## Project room (phase 1c)
+- Route `{ name: 'room', projectId }`. One room per project: the user and the lead of every step talk about the
+  project's direction (goal + done-when). It answers: "where is this project heading?" (Lead chat stays for one department's work.)
+- Only affected leads reply (store decides). The leads post a `DirectionProposal`; nothing changes until the user
+  presses Apply (`applyProposal`) or closes it with Keep (`keepDirection`). Every applied version stays in `room.history`.
+- Read with `roomOf(d, projectId)` and `openProposal(d, projectId)`; write with `sendRoom`, `applyProposal`, `keepDirection`.
 
 ## Checks every task must pass
 `pnpm typecheck && pnpm test && pnpm build` in the repo root.

@@ -4,6 +4,7 @@ import { EFFORTS } from '../catalog';
 import type { Agent, Effort, LeadChat, Project, Task } from '../types';
 import type { DepartmentSuggestion, FactoryData, FactoryState, ImportProjectInput, NewProjectInput, WriteResult } from './api';
 import { MOCK_DATA } from './mock';
+import { withAppliedProposal, withKeptDirection, withRoomMessage } from './room';
 
 export { MOCK_DATA } from './mock';
 
@@ -344,6 +345,15 @@ export const useFactory = create<FactoryState>()(
         return { ok: true };
       },
 
+      sendRoom: (projectId, text, opts) =>
+        set((prev) => withRoomMessage(prev, projectId, text, !!opts?.askProposal, nextId, new Date().toISOString())),
+
+      applyProposal: (projectId, proposalId) =>
+        set((prev) => withAppliedProposal(prev, projectId, proposalId, nextId, new Date().toISOString()) ?? {}),
+
+      keepDirection: (projectId, proposalId) =>
+        set((prev) => withKeptDirection(prev, projectId, proposalId, nextId, new Date().toISOString()) ?? {}),
+
       resetMock: () => set({ ...cloneData(MOCK_DATA) }),
     }),
     {
@@ -356,6 +366,7 @@ export const useFactory = create<FactoryState>()(
         needsYou: state.needsYou,
         chats: state.chats,
         dataRequests: state.dataRequests,
+        rooms: state.rooms,
         route: state.route,
       }),
     },
