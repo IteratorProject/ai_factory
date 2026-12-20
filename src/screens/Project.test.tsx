@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { useFactory } from '../store/store';
@@ -78,5 +78,55 @@ describe('Project screen', () => {
     expect(screen.getByText('Project not found')).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Go home' }));
     expect(useFactory.getState().route).toEqual({ name: 'home' });
+  });
+
+  it('does not show "PROJECT FOLDER" for papertrade-v2', () => {
+    render(<Project />);
+    expect(screen.queryByText('PROJECT FOLDER')).not.toBeInTheDocument();
+  });
+
+  it('shows the PROJECT FOLDER card for an imported project with folder, read-only, git branch and shared file', () => {
+    const id = useFactory.getState().importProject({
+      name: 'Imported App',
+      goal: 'Ship imported app',
+      doneWhen: ['Tests pass'],
+      steps: [
+        {
+          departmentId: 'dev',
+          summary: 'Build features',
+          tasks: [{ title: 'Check build', assigneeId: 'frontend' }],
+        },
+        {
+          departmentId: 'marketing',
+          summary: 'Prepare launch assets',
+          tasks: [{ title: 'Review copy', assigneeId: 'copy' }],
+        },
+      ],
+      files: [
+        {
+          departmentId: 'marketing',
+          title: 'repo/brand/hero.png',
+          path: '/home/user/repo/brand/hero.png',
+        },
+      ],
+      source: {
+        folders: [{ path: '/home/user/repo', role: 'main' }],
+        git: { remote: 'origin', branch: 'feat/import' },
+        dispatcher: { model: 'claude-sonnet-5-5', effort: 'high' },
+      },
+    });
+    useFactory.getState().navigate({ name: 'project', projectId: id });
+    render(<Project />);
+
+    const heading = screen.getByRole('heading', { name: 'PROJECT FOLDER' });
+    const card = heading.closest('div')?.parentElement as HTMLElement;
+    expect(within(card).getByText('/home/user/repo')).toBeInTheDocument();
+    expect(within(card).getByText('read-only')).toBeInTheDocument();
+    expect(within(card).getByText(/feat\/import/)).toBeInTheDocument();
+    const mktLabel = within(card).getByText('MARKETING');
+    const fileTitle = within(card).getByText('repo/brand/hero.png');
+    expect(
+      mktLabel.compareDocumentPosition(fileTitle) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
   });
 });
