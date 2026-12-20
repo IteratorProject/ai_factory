@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { modelLabel } from '../catalog';
 import {
   Button,
   Card,
@@ -19,7 +20,7 @@ import {
   stepState,
 } from '../store/selectors';
 import { useFactory } from '../store/store';
-import type { DataRequestStatus, NeedsYouAction, TaskStatus } from '../types';
+import type { ContextItem, DataRequestStatus, NeedsYouAction, TaskStatus } from '../types';
 
 const ACTION_LABEL: Record<NeedsYouAction, string> = {
   upload: 'Upload files',
@@ -44,10 +45,17 @@ function stepBadge(status: TaskStatus): RobotBadge {
   return status === 'waiting' ? null : status;
 }
 
+function formatImportDate(iso: string): string {
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return iso;
+  return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+}
+
 export default function Project() {
   const state = useFactory((s) => s);
   const { route, navigate, resolveNeedsYou } = state;
   const [expanded, setExpanded] = useState<Record<string, boolean>>({});
+  const [expandedFiles, setExpandedFiles] = useState<Record<string, boolean>>({});
 
   const projectId = route.name === 'project' ? route.projectId : '';
   const project = state.projects.find((p) => p.id === projectId);
@@ -97,6 +105,47 @@ export default function Project() {
   const toggleStep = (departmentId: string) => {
     setExpanded((prev) => ({ ...prev, [departmentId]: !prev[departmentId] }));
   };
+
+  const toggleFilesGroup = (groupKey: string) => {
+    setExpandedFiles((prev) => ({ ...prev, [groupKey]: !prev[groupKey] }));
+  };
+
+  const source = project.source;
+  const showFolderCard = Boolean(source);
+  const gitLine = source?.git
+    ? [source.git.remote, source.git.branch].filter(Boolean).join(' · ')
+    : '';
+
+  const contextGroups: { key: string; label: string; items: ContextItem[] }[] = [];
+  if (project.context.length > 0) {
+    const byDept = new Map<string, ContextItem[]>();
+    const projectItems: ContextItem[] = [];
+    for (const item of project.context) {
+      if (item.departmentId) {
+        const list = byDept.get(item.departmentId);
+        if (list) list.push(item);
+        else byDept.set(item.departmentId, [item]);
+      } else {
+        projectItems.push(item);
+      }
+    }
+    const seen = new Set<string>();
+    for (const step of project.steps) {
+      const items = byDept.get(step.departmentId);
+      if (items && items.length > 0) {
+        contextGroups.push({ key: step.departmentId, label: deptName(step.departmentId), items });
+        seen.add(step.departmentId);
+      }
+    }
+    for (const [deptId, items] of byDept) {
+      if (!seen.has(deptId) && items.length > 0) {
+        contextGroups.push({ key: deptId, label: deptName(deptId), items });
+      }
+    }
+    if (projectItems.length > 0) {
+      contextGroups.push({ key: '__project__', label: 'PROJECT', items: projectItems });
+    }
+  }
 
   return (
     <div
@@ -357,6 +406,180 @@ export default function Project() {
           >
             The other project&apos;s lead decides what to share. Shared data is read-only.
           </span>
+        </Card>
+      )}
+
+      {/* 4b. Project folder (imported projects / project context) */}
+      {showFolderCard && (
+        <Card
+          padding="18px 22px"
+          style={{
+            borderRadius: 'var(--r-card)',
+            display: 'flex',
+            flexDirection: 'column',
+            gap: 12,
+          }}
+        >
+          <div
+            style={{
+              display: 'flex',
+              flexWrap: 'wrap',
+              justifyContent: 'space-between',
+              alignItems: 'center',
+              gap: 10,
+            }}
+          >
+            <Label as="h2">PROJECT FOLDER</Label>
+            {source && (
+              <span
+                style={{
+                  fontFamily: 'var(--font-mono)',
+                  fontSize: 11,
+                  color: 'var(--grey)',
+                  border: '1px solid var(--s4)',
+                  borderRadius: 'var(--r-pill)',
+                  padding: '3px 10px',
+                }}
+              >
+                read-only
+              </span>
+            )}
+          </div>
+
+          {source && (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+              {source.folders.map((folder, index) => (
+                <div
+                  key={`${folder.path}-${index}`}
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: 10,
+                    fontFamily: 'var(--font-mono)',
+                  }}
+                >
+                  <svg
+                    width="16"
+                    height="16"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="var(--grey)"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    aria-hidden="true"
+                    style={{ flex: '0 0 16px' }}
+                  >
+                    <path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
+                  </svg>
+                  <span style={{ fontSize: 14, color: 'var(--fg)', wordBreak: 'break-all' }}>
+                    {folder.path}
+                  </span>
+                  <span style={{ fontSize: 12, color: 'var(--grey)' }}>{folder.role}</span>
+                </div>
+              ))}
+              <div
+                style={{
+                  display: 'flex',
+                  flexDirection: 'column',
+                  gap: 2,
+                  fontFamily: 'var(--font-mono)',
+                  fontSize: 12,
+                  color: 'var(--grey)',
+                }}
+              >
+                {gitLine && <span>git {gitLine}</span>}
+                <span>
+                  plan by {modelLabel(source.dispatcher.model)} · {source.dispatcher.effort} ·
+                  imported {formatImportDate(source.importedAt)}
+                </span>
+              </div>
+            </div>
+          )}
+
+          {contextGroups.length > 0 && (
+            <div
+              style={{
+                display: 'flex',
+                flexDirection: 'column',
+                gap: 12,
+                borderTop: source ? '1px solid var(--s3)' : undefined,
+                paddingTop: source ? 12 : 0,
+              }}
+            >
+              <Label as="h3" style={{ fontSize: 11 }}>
+                FILES SHARED WITH EACH DEPARTMENT
+              </Label>
+              {contextGroups.map((group) => {
+                const isAll = !!expandedFiles[group.key];
+                const visible = isAll ? group.items : group.items.slice(0, 6);
+                const hasMore = group.items.length > 6;
+                return (
+                  <div
+                    key={group.key}
+                    style={{ display: 'flex', flexDirection: 'column', gap: 6 }}
+                  >
+                    <Label style={{ fontSize: 11 }}>{group.label}</Label>
+                    {visible.map((item) => (
+                      <div
+                        key={item.id}
+                        style={{
+                          display: 'flex',
+                          alignItems: 'center',
+                          gap: 10,
+                          fontFamily: 'var(--font-mono)',
+                          fontSize: 13,
+                        }}
+                      >
+                        <svg
+                          width="14"
+                          height="14"
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="var(--grey)"
+                          strokeWidth="2"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          aria-hidden="true"
+                          style={{ flex: '0 0 14px' }}
+                        >
+                          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                          <path d="M14 2v6h6" />
+                        </svg>
+                        <span style={{ color: 'var(--fg)', wordBreak: 'break-all' }}>
+                          {item.title}
+                        </span>
+                        <span style={{ fontSize: 12, color: 'var(--grey)' }}>{item.author}</span>
+                      </div>
+                    ))}
+                    {hasMore && (
+                      <div style={{ alignSelf: 'flex-start' }}>
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => toggleFilesGroup(group.key)}
+                        >
+                          {isAll ? 'Show less' : `Show all ${group.items.length}`}
+                        </Button>
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          )}
+
+          {source && (
+            <span
+              style={{
+                fontFamily: 'var(--font-mono)',
+                fontSize: 11,
+                color: 'var(--grey)',
+              }}
+            >
+              AI Factory reads this folder but does not change it yet.
+            </span>
+          )}
         </Card>
       )}
 
