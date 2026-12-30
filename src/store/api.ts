@@ -1,6 +1,6 @@
 // Store contract. Owned by the lead. T2 implements it in store.ts; screens use only this API.
 import type {
-  Agent, DataRequest, Department, LeadChat, NeedsYou, Project, ProjectRoom, ProjectSource, Route, Task,
+  Agent, Channel, ContentPart, ContentPiece, DataRequest, Department, Fact, LeadChat, NeedsYou, Project, ProjectRoom, ProjectSource, Route, Task,
 } from '../types';
 
 export interface NewProjectInput {
@@ -20,6 +20,7 @@ export interface ImportProjectInput {
   steps: { departmentId: string; summary: string; tasks: { title: string; assigneeId: string }[] }[]; // in order
   files: { departmentId: string; title: string; path: string }[];  // title "folder/rel/path", path absolute
   source: Omit<ProjectSource, 'kind' | 'readOnly' | 'importedAt'>;
+  site?: boolean;              // the main folder is a website that takes articles
 }
 
 export interface DepartmentSuggestion { departmentId: string; reason: string }
@@ -35,6 +36,7 @@ export interface FactoryData {
   chats: LeadChat[];
   dataRequests: DataRequest[];
   rooms: ProjectRoom[];          // projects without an entry have an empty room (see roomOf)
+  content: ContentPiece[];
 }
 
 export interface FactoryState extends FactoryData {
@@ -80,6 +82,43 @@ export interface FactoryState extends FactoryData {
 
   /** Close an open proposal without changes (status 'kept'), with a system message. */
   keepDirection(projectId: string, proposalId: string): void;
+
+  // ---- Real work (desktop app; see src/engine). Actions only change data; the engine reacts to it. ----
+
+  /** Transient, not saved: who is thinking. Keys 'chat:<projectId>:<departmentId>', 'room:<projectId>', 'topics:<projectId>'. */
+  busy: Record<string, boolean>;
+  setBusy(key: string, on: boolean): void;
+  /** For the engine: change data with a function of the current data. */
+  patch(fn: (d: FactoryData) => Partial<FactoryData>): void;
+
+  /** Let agents work on a project, or stop them (stops what is running now; that task starts over next time). */
+  startWork(projectId: string): void;
+  stopWork(projectId: string): void;
+  /** Try a failed task again. */
+  retryTask(taskId: string): void;
+  /** Take a result the lead did not accept, or skip a task that failed. */
+  acceptTask(taskId: string): void;
+  toggleDoneWhen(projectId: string, itemId: string): void;
+  setLink(projectId: string, link: string): WriteResult;
+  linkProject(projectId: string, otherId: string, on: boolean): void;
+  /** Removes the project from the factory. Its folder is not touched. */
+  removeProject(projectId: string): void;
+
+  updateFact(projectId: string, factId: string, patch: Partial<Pick<Fact, 'text' | 'use'>>): void;
+  addFact(projectId: string, text: string): void;
+  approveFacts(projectId: string): void;
+  /** Throw the facts away and let an agent read the folder again. Your own facts stay. */
+  refreshFacts(projectId: string): void;
+
+  /** Ask marketing for a piece. Adds the marketing step when the project has none, and starts work. Returns its id. */
+  createContent(projectId: string, topic: string, channels: Channel[]): string;
+  updatePart(contentId: string, channel: Channel, patch: Partial<ContentPart>): void;
+  /** Send the whole piece back to the writer with your note. */
+  requestChanges(contentId: string, note: string): void;
+
+  /** Write a note every agent of the department reads (for example the brand voice). */
+  saveNote(departmentId: string, note: { id?: string; title: string; text: string }): void;
+  removeNote(departmentId: string, noteId: string): void;
 
   /** Restore the mock data. */
   resetMock(): void;

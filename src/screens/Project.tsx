@@ -21,13 +21,9 @@ import {
   stepState,
 } from '../store/selectors';
 import { useFactory } from '../store/store';
-import type { ContextItem, DataRequestStatus, NeedsYouAction, TaskStatus } from '../types';
-
-const ACTION_LABEL: Record<NeedsYouAction, string> = {
-  upload: 'Upload files',
-  review: 'Review',
-  reply: 'Answer',
-};
+import type { ContextItem, DataRequestStatus, TaskStatus } from '../types';
+import { ProjectSettings, WorkActions } from './ProjectWork';
+import { ACTION_LABEL, needsYouRoute } from './shared';
 
 const STEP_MOOD: Record<TaskStatus, RobotMood> = {
   done: 'done',
@@ -93,6 +89,7 @@ export default function Project() {
     );
   }
 
+  const real = project.run !== undefined; // mock projects have no run state
   const progress = projectProgress(state, project.id);
   const headline = projectHeadline(state, project.id);
   const needsYouItems = state.needsYou.filter((n) => n.projectId === project.id);
@@ -192,6 +189,7 @@ export default function Project() {
           {headline}
         </p>
         <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 10 }}>
+          {real && <WorkActions project={project} />}
           <Button
             variant="outline"
             size="sm"
@@ -313,16 +311,30 @@ export default function Project() {
                 color: item.done ? 'var(--fg)' : 'var(--fg3)',
               }}
             >
-              <span
-                aria-hidden="true"
-                style={{
-                  fontFamily: 'var(--font-mono)',
-                  color: item.done ? 'var(--green)' : undefined,
-                }}
-              >
-                {item.done ? '✓' : '○'}
-              </span>
-              <span>{item.text}</span>
+              {real ? (
+                <label style={{ display: 'flex', gap: 10, alignItems: 'flex-start', minHeight: 28 }}>
+                  <input
+                    type="checkbox"
+                    checked={item.done}
+                    onChange={() => state.toggleDoneWhen(project.id, item.id)}
+                    style={{ width: 18, height: 18, marginTop: 3, flex: '0 0 18px', ['--check' as string]: 'var(--green)' }}
+                  />
+                  {item.text}
+                </label>
+              ) : (
+                <>
+                  <span
+                    aria-hidden="true"
+                    style={{
+                      fontFamily: 'var(--font-mono)',
+                      color: item.done ? 'var(--green)' : undefined,
+                    }}
+                  >
+                    {item.done ? '✓' : '○'}
+                  </span>
+                  <span>{item.text}</span>
+                </>
+              )}
             </div>
           ))}
         </Card>
@@ -349,23 +361,38 @@ export default function Project() {
             </Label>
             <span style={{ fontSize: 17, lineHeight: 1.4, color: 'var(--fg)' }}>{item.text}</span>
           </div>
-          <Button variant="primary" size="md" onClick={() => resolveNeedsYou(item.id)}>
+          <Button variant="primary" size="md" onClick={() => {
+            const to = needsYouRoute(item);
+            if (to) navigate(to);
+            else resolveNeedsYou(item.id);
+          }}>
             {ACTION_LABEL[item.action]}
           </Button>
-          <Button
-            variant="outline"
-            size="md"
-            style={{ borderColor: 'var(--mute)' }}
-            onClick={() =>
-              navigate({
-                name: 'chat',
-                projectId: project.id,
-                departmentId: item.departmentId,
-              })
-            }
-          >
-            Reply in chat
-          </Button>
+          {item.action === 'retry' && item.taskId && (
+            <Button
+              variant="outline"
+              size="md"
+              onClick={() => navigate({ name: 'task', projectId: project.id, taskId: item.taskId! })}
+            >
+              Open task
+            </Button>
+          )}
+          {!item.taskId && !['retry', 'facts', 'content'].includes(item.action) && (
+            <Button
+              variant="outline"
+              size="md"
+              style={{ borderColor: 'var(--mute)' }}
+              onClick={() =>
+                navigate({
+                  name: 'chat',
+                  projectId: project.id,
+                  departmentId: item.departmentId,
+                })
+              }
+            >
+              Reply in chat
+            </Button>
+          )}
         </Card>
       ))}
 
@@ -484,7 +511,7 @@ export default function Project() {
                   padding: '3px 10px',
                 }}
               >
-                read-only
+                {project.site ? 'takes articles' : 'read-only'}
               </span>
             )}
           </div>
@@ -620,7 +647,9 @@ export default function Project() {
                 color: 'var(--grey)',
               }}
             >
-              AI Factory reads this folder but does not change it yet.
+              {project.site
+                ? 'Agents only read this folder. When you approve an article, the app adds it to articles/ and commits it. It never pushes.'
+                : 'Agents only read this folder. Nothing here is changed.'}
             </span>
           )}
         </Card>
@@ -772,7 +801,23 @@ export default function Project() {
                           color: task.status === 'done' ? 'var(--grey)' : 'var(--fg)',
                         }}
                       >
-                        {task.title}
+                        {real ? (
+                          <button
+                            type="button"
+                            onClick={() =>
+                              navigate(
+                                task.contentId
+                                  ? { name: 'draft', projectId: project.id, contentId: task.contentId }
+                                  : { name: 'task', projectId: project.id, taskId: task.id },
+                              )
+                            }
+                            style={{ background: 'none', border: 'none', padding: '4px 0', color: 'inherit', textAlign: 'left', textDecoration: 'underline', textDecorationColor: 'var(--mute)', textUnderlineOffset: 4 }}
+                          >
+                            {task.title}
+                          </button>
+                        ) : (
+                          task.title
+                        )}
                       </span>
                       <span style={{ color: 'var(--grey)' }}>{agentName(task.assigneeId)}</span>
                     </div>
@@ -783,6 +828,7 @@ export default function Project() {
           );
         })}
       </section>
+      {real && <ProjectSettings key={project.id} project={project} />}
     </div>
   );
 }

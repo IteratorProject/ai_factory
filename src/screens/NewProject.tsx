@@ -428,7 +428,7 @@ export default function NewProject() {
                   textAlign: 'center',
                 }}
               >
-                The dispatcher read your brief and suggests this order. Untick a department to
+                These departments fit the words in your brief, in this order. Untick a department to
                 leave it out.
               </p>
 
@@ -460,7 +460,6 @@ export default function NewProject() {
                         style={{
                           width: 20,
                           height: 20,
-                          accentColor: 'var(--red)',
                           flex: '0 0 auto',
                         }}
                       />

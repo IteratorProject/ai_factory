@@ -6,6 +6,7 @@ import {
   Label,
   PromptBox,
   RobotAvatar,
+  Thinking,
 } from '../components';
 import type { RobotMood } from '../components';
 import { openProposal, roomLeads, roomOf, stepState } from '../store/selectors';
@@ -120,7 +121,7 @@ export default function ProjectRoom() {
   };
 
   const handleKeyDown = (ev: React.KeyboardEvent<HTMLInputElement>) => {
-    if (ev.key === 'Enter') {
+    if (ev.key === 'Enter' && !ev.nativeEvent.isComposing) {
       ev.preventDefault();
       handleSend();
     }
@@ -519,6 +520,7 @@ export default function ProjectRoom() {
             );
           })
         )}
+        {state.busy?.[`room:${project.id}`] && <Thinking>The leads are thinking…</Thinking>}
         <div ref={endRef} />
       </Card>
 

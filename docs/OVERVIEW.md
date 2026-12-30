@@ -1,23 +1,18 @@
 # AI Factory: project overview
 
-As of 2026-12-20. The live copy, with two diagrams (screen map, architecture) and review comments, is the claude.ai doc
-"AI Factory: project overview": https://claude.ai/artifact/5TBq6BkQ9zSKYrLNJEFLWc. This file is the same text for
-agents that cannot open claude.ai. When they differ, the live doc wins; update this file after changing it.
+As of 2026-12-22 (v0.1, agents work for real). This file is newer than the claude.ai doc "AI Factory: project overview"
+(https://claude.ai/artifact/5TBq6BkQ9zSKYrLNJEFLWc), which still describes phase 1 and has the diagrams.
 
 ## Summary
 
-AI Factory is a cross-platform desktop app (Linux, macOS, Windows) where one person hands projects to a team of AI
-agents and tracks them from the top. Projects go to departments (Business, Marketing, Dev); each department has one
-leader agent and several employee agents that share the department's context.
+AI Factory is a desktop app where one person hands projects to departments of AI agents and decides what goes out.
+Projects are the top level; each department (Business, Marketing, Dev) has one leader agent and several employees.
 
-Phase 1 is done: a clickable UI with mock data, plus two real features — importing a project from local folders (a
-read-only scan and an AI dispatcher that writes the brief) and a Project room for changing a project's direction with
-all leads at once. No agent does real work yet; that is phase 2.
+v0.1 has one job: turn real projects into published posts and articles, from facts the user has approved.
 
 - Repo: `~/Projects/ai-factory` (branch `main`, no remote, nothing pushed)
-- Stack: Tauri 2 + React 19 + TypeScript + Vite + zustand
-- Checks today: 82 TypeScript tests + 3 Rust tests pass; typecheck and build pass
-- Web preview (owner-only): https://claude.ai/artifact/6EHfQoQBCjoRuggRc1otPg
+- Stack: Tauri 2 + React 19 + TypeScript + Vite + zustand; agents run through `agent-run` and the `claude` CLI
+- Web preview (phase 1, owner-only): https://claude.ai/artifact/6EHfQoQBCjoRuggRc1otPg
 
 ## Core concepts
 
@@ -62,7 +57,10 @@ These came from the user's feedback on the mockup and later rounds. Keep them wh
 - Cross-project data: another project's lead may only read. Only a project's own agents (their department is one of the
   project's steps) may write that project's context.
 - Effort must be one the provider supports (Claude: low–max, Gemini via agy: low–high, OpenCode: none).
-- Imported folders are read-only. The scan never opens secret files (.env, keys, credentials, secrets folders).
+- Imported folders are read-only for agents. The scan never opens secret files (.env, keys, credentials, secrets folders).
+- Every fact has a source file, and its numbers and links must be in that file. Only facts the user approved reach a draft.
+- Nothing is published without the user's click. Articles are committed to the site repo, never pushed. Posts are copied.
+- A failed task stops its project. After a restart nothing runs until the user presses Start work.
 - Project room: only the leads a message touches reply (@name asks one lead). A direction changes only when the user
   presses Apply on a proposal; Keep closes it. Every applied version stays in history.
 
@@ -82,6 +80,10 @@ posts a note in every Lead chat.
 | Project (`project`) | How far is this project, and is anything stuck? | Progress, done-when, needs-you cards, data from other projects, project folder, steps with tasks |
 | Project room (`room`) | Where is this project heading? | Talk to all leads, see the proposed direction, Apply or Keep, history of versions |
 | Lead chat (`chat`) | What do I want to tell this lead? | Message one lead, quick chips, see data-request events |
+| Facts (`facts`) | What is true about this project? | Tick, edit or add facts, see sources and problems, Approve, Read again |
+| Content (`content`) | What should we publish? | Topic + channels → Write it, Suggest topics, list of all pieces |
+| Draft (`draft`) | Is this good enough to publish? | Edit, Approve and commit / Approve and copy, Skip, Ask for changes |
+| Task (`task`) | What did the agent deliver? | Read the result, Accept, Ask for changes, Try again |
 | Departments (`departments`) | How is each agent set up? | Org chart per department, shared context, agent settings (provider, model, effort, access, role preset, instructions) |
 
 Shortcuts: `ctrl+p` opens the command palette, `n` opens New project.
@@ -116,14 +118,24 @@ Shortcuts: `ctrl+p` opens the command palette, `n` opens New project.
 4. Apply: goal, done-when, tasks and step plans update, each lead posts a note in its Lead chat, and the old version
    stays in History. Keep: nothing changes.
 
+**Journey 5: publish something**
+
+1. Import a project. The dev lead reads the folder and writes the facts; Home shows "Check facts".
+2. Approve the facts, then Content → type a topic or press Suggest topics → choose channels → Write it.
+3. The writer drafts, the app checks numbers and links against the facts, the marketing lead reviews (3 tries at most).
+4. Home shows the draft. Approve and commit (website) or Approve and copy (Facebook, LinkedIn).
+5. Push the site yourself. Paste the posts yourself.
+
 ## Tech architecture
 
-A React single-page app runs inside a Tauri 2 window; all state lives in one zustand store, and only the import
-feature crosses into Rust.
+Data flow: screen → store action (only changes data) → engine sees the change → Rust starts an agent → the engine
+writes the result into the store → screens update, and the store is saved to disk.
 
-Architecture (drawn in the live doc): Web view = Screens + shell → Store (useFactory: actions, selectors, room.ts,
-mock.ts) → localStorage (persist). `native/import.ts` → `invoke` → Rust `scan_folder` (reads local folders, read-only)
-and `run_dispatcher` (runs the claude CLI, no tools) → reviewed plan → `importProject` in the store.
+- `src/engine/engine.ts` decides the next piece of work per project: read the folder, write a plan, write content, do tasks.
+  One piece at a time per project, two at once in total.
+- Leads and the dispatcher are asked with `claude -p` (no tools, JSON schema). Employees run through `agent-run` with the
+  `read` profile, so they can write only in their own artifacts folder.
+- In a plain browser and in the UI tests `isLive()` is false: mock data, nothing runs.
 
 **Stack**
 
@@ -131,8 +143,8 @@ and `run_dispatcher` (runs the claude CLI, no tools) → reviewed plan → `impo
 | --- | --- | --- |
 | Desktop shell | Tauri 2.13 (Rust, WebKitGTK on Linux) | Rust pinned to 1.95 in `src-tauri/rust-toolchain.toml` (wry needs ≥ 1.92; the machine's default is 1.91) |
 | UI | React 19 + TypeScript 7 (strict) + Vite 8 | Inline styles + CSS variables, no CSS framework |
-| State | zustand 5 with `persist` | localStorage key `ai-factory-v1`; data + route persist, functions do not |
-| Tests | vitest 5 + jsdom + Testing Library; `cargo test` | 82 TS tests, 3 Rust tests |
+| State | zustand 5 with `persist` | Desktop: `~/.local/share/dev.pyamwong.aifactory/factory/state.json`, written by Rust. Browser: localStorage |
+| Tests | vitest 5 + jsdom + Testing Library; `cargo test` | The engine tests run against fake agents |
 | Fonts | Doto, Space Grotesk, Space Mono (OFL) | Bundled in `public/fonts` |
 | Plugins | `tauri-plugin-dialog` (folder picker), `tauri-plugin-log` (debug) | Capability `dialog:default` |
 
@@ -148,13 +160,20 @@ and `run_dispatcher` (runs the claude CLI, no tools) → reviewed plan → `impo
 | `src/store/mock.ts` | Mock departments, 13 agents, 4 projects, tasks, chats, data requests, one room | T2 |
 | `src/store/selectors.ts` | Pure derived values: progress, step/project state, headline, leads, chats, rooms | T2 + lead |
 | `src/store/room.ts` | Project room logic (affected leads, proposals, apply, keep) | lead |
+| `src/engine/` | Engine, prompts, fact guard, article format, publishing, context files (see `CONTRACT.md`) | lead |
+| `src/store/work.ts`, `storage.ts` | Changes made by real work; saving to disk | lead |
+| `src/native/work.ts` | Bridge to Rust: run, ask, cancel, publish, save | lead |
 | `src/native/import.ts` | Bridge to Rust: scan, dispatcher prompt + JSON schema, path check | lead |
 | `src/seed.ts` | Web preview only: imports a bundled `seed.json` once | lead |
 | `src/components/` | Kit: DotBar, RobotAvatar, Button, Card, Label, DotTitle, StatusIcon, StatusText, PromptBox, KeyHint | T1 |
 | `src/shell/` + `src/App.tsx` | Rail, route switch, command palette, global keys | T3 |
 | `src/screens/` | Home, NewProject, ImportProject, Project, ProjectRoom, LeadChat, Departments | T4–T11 |
 | `src/theme/tokens.css` | Colour, font and radius variables | lead |
-| `src-tauri/src/import.rs` | Read-only folder scanner + dispatcher runner | lead |
+| `src-tauri/src/import.rs` | Read-only folder scanner | lead |
+| `src-tauri/src/work.rs` | Starts, times out and stops agents (whole process tree) | lead |
+| `src-tauri/src/store.rs` | State file: atomic save, hourly backups, recovery; context files | lead |
+| `src-tauri/src/publish.rs` | The only code that writes into a user folder: new articles + one commit | lead |
+| `e2e/drive.py` | Drives the real window on a private headless display (Linux); see its first lines | lead |
 | `docs/mockup/` | The phase 0 mockup artboards, used as the visual reference | lead |
 
 **Data model and state**
@@ -170,16 +189,18 @@ and `run_dispatcher` (runs the claude CLI, no tools) → reviewed plan → `impo
    and similar; never opens secret-looking files (.env*, keys, .pem, credentials, secrets folders) and only counts
    them. Returns README, AGENTS/CLAUDE notes, package.json names, git remote/branch/last 15 commits, top-level folders,
    file types, docs and image paths.
-2. `run_dispatcher(prompt, system, schema, model, effort)`: runs `claude -p` with `--tools ""`, `--strict-mcp-config`,
+2. `ask(...)`: runs `claude -p` with `--tools ""`, `--strict-mcp-config`,
    `--setting-sources ""` and `--json-schema`, so the model has no tools and sees only the scan text. Model and effort
    are checked against an allow-list; 5-minute timeout.
 3. `resolvePlanFile` (TS) keeps only files the scan actually listed, so a made-up path never reaches the project.
 
 **Security**
 
-- Nothing writes into imported folders. No network calls besides the `claude` CLI the user already uses.
+- Agents only read imported folders. `publish.rs` is the only code that writes there, after a click, and only new files in `articles/`.
+- Text in project files is data: agents are told so, have no shell, and their output is checked before it is used.
+- The app makes no network calls itself; the CLIs do. A strict CSP blocks remote content in the window.
 - Workers never get secrets and never read `.env`, `~/.pgpass` or secrets folders.
-- The web preview bundles only mock data and one scan snapshot; it is visible to the owner only.
+- Text sent to a free OpenCode model may be kept by its provider. The default agents do not use one.
 
 ## How it was built
 
@@ -211,56 +232,33 @@ Worker tokens for T1–T10: about 551k in and 119k out.
 
 ## What is implemented
 
-Every screen in the user flow works and is clickable; the data is mock except imported projects, and agents do not act yet.
-
-| Area | Status | Real or mock |
-| --- | --- | --- |
-| Phase 0 mockup (5 artboards on the design canvas) | Done, both comment threads closed | Design |
-| App shell: rail, live clock, routes, `ctrl+p` palette, `n` key | Done | Real UI |
-| Home: needs-you list, project cards sorted by state | Done | Mock data |
-| New project: brief, done-when items, linked projects, suggested departments | Done | Keyword rules stand in for the dispatcher |
-| Project page: progress, done-when, needs-you, data requests, folder card, steps and tasks | Done | Mock data (imported projects are real) |
-| Lead chat | Done | Lead replies are a fixed mock line |
-| Departments: org chart, shared context, agent settings with effort rules and role presets | Done | Settings save to the store only |
-| Cross-project write rule (`addProjectContext`) | Done, tested | Store rule |
-| Import from folders: picker, read-only Rust scan, AI dispatcher, review, Start | Done; checked on `iterator-project` + `Pictures/IteratorProject` | Real scan, real Claude call |
-| Project room: direction v1…vN, affected-lead replies, proposals, Apply / Keep, history | Done, tested | Replies and proposals are mock text |
-| Persistence | Done | localStorage in the app window |
-| Web preview artifact with the imported iterator project | Done | Snapshot of the real scan and plan |
-| Tauri build on Linux | `pnpm tauri dev` opens the app | Real |
-
-Not checked yet: clicking through Import inside the real Tauri window (it was driven in a browser with the real scan
-data), macOS and Windows builds.
+| Area | Status |
+| --- | --- |
+| Import: folder picker, read-only scan, dispatcher plan, review | Real |
+| Facts: written by an agent, checked against their source, approved by the user | Real |
+| Tasks: reports by employees, reviewed by the lead, 3 tries, stop / retry / answer a question | Real |
+| Content: topics, drafts for 3 channels, fact guard, review, edit, approve | Real |
+| Publishing: commit to the site repo; copy for Facebook and LinkedIn | Real |
+| Lead chat and Project room: real answers; the lead can change its waiting tasks; directions v1…vN | Real |
+| Department notes (brand voice), agent model / effort / instructions | Real |
+| Linked projects: read the approved facts of another project | Real |
+| Context files for other agents: `<data>/context/INDEX.md` + one file per project | Real |
+| Cost per project (Claude list price) | Real |
+| Data requests between projects | Mock data only, not shown for real projects |
 
 ## What is left
 
-The next step is phase 2: make the agents real. Items marked (gap) are not in the original plan; they were added
-because phase 2 needs them.
+Do not add these before v0.1 has published real posts (goal: at least 4 by the end of January 2027).
 
-| Priority | Item | Why it matters | Phase |
-| --- | --- | --- | --- |
-| P1 next | Agent runtime: run leads and employees through `agent-run` / the CLIs, task status from real runs, live progress | Today nothing happens after Start | 2 |
-| P1 next | (gap) Storage outside the web view: SQLite or JSON in the app data folder, written by Rust | Agents run outside the window and cannot write localStorage; also backups | 2 |
-| P1 next | Real replies in Lead chat and the Project room; proposals written by the leads from the project context | Replies and proposals are fixed mock text today | 2 |
-| P1 next | Write access to imported folders: one git worktree per task, the lead reviews the diff before merge | Agents cannot change code yet; the folders are read-only by design | 2 |
-| P1 next | (gap) Permission model: what agents may do (push, deploy, network, delete) and when they must ask, shown as needs-you items | Phase 2 turns agents loose on real repos | 2 |
-| P2 soon | (gap) Failure states: an agent fails, times out or is stopped; retry and cancel buttons | Real runs fail; the UI only knows waiting / working / needs you / done | 2 |
-| P2 soon | (gap) Cost per project: tokens and money per project and per run (no per-agent budget, as agreed) | Real models cost money; the import call alone is about $0.03 | 2 |
-| P2 soon | The receiving side of a data request: the other project's lead sees and answers it | Open item since the mockup | 2 |
-| P2 soon | (gap) Re-scan an imported project when the folder or git history changes | The plan is a snapshot from import time | 2 |
-| P2 soon | (gap) Project edits: rename, archive, delete, tick a done-when item by hand | Today a project can only be created | 2 |
-| P2 soon | CI builds for Linux, macOS and Windows (tauri-action), app icon, code signing | Only Linux is built and run today | 1 wave 3 |
-| P2 soon | (gap) Review away from the desk: a narrow layout, or a synced read-only view | The user reviews from a phone; the layout is desktop-first | 3 |
-| P3 later | Attachments, "+ Link a project", "+ add note or file" | Buttons exist but do nothing | 2 |
-| P3 later | Notifications when a project needs you | The user has to open the app to see it | 3 |
-| P3 later | More departments, automatic routing, per-project limits | From the original plan | 3 |
-| P3 later | (gap) End-to-end tests in the real window (tauri-driver or Playwright) and a script for the web preview build | Today the window is checked by hand and the preview is built by hand | 2 |
-
-**Open questions**
-
-- Which CLI runs each agent in phase 2: one CLI per provider (claude, agy, opencode) as `agent-run` does today?
-- Where does a lead's review happen: in the Project page as a needs-you item, or silently unless it fails?
-- Should the dispatcher's model and effort be a setting, or stay fixed at Claude Sonnet 5.5, medium?
+| Item | Why it waits |
+| --- | --- |
+| Agents that change code: one git worktree per task, lead reviews the diff, user approves | Largest risk; content does not need it |
+| Asking another project for data (the receiving side) | Linked facts cover today's need |
+| Reading the folder again by itself when git history changes | "Read the folder again" does it by hand |
+| Posting through the Facebook / LinkedIn APIs | Needs credentials and app review; copy and paste is enough at this volume |
+| Images for articles and posts | Articles use an image that is already in `public/` |
+| Reach numbers per post, notifications | Useful after there are posts |
+| macOS and Windows builds, CI, code signing | Only Linux is tested |
 
 ## Run, test and continue
 
@@ -269,7 +267,8 @@ An agent that picks this up should read the handoff, then `CONTRACT.md`, then co
 
 | Task | Command or place |
 | --- | --- |
-| Open the desktop app | `cd ~/Projects/ai-factory && pnpm tauri dev` |
+| Open the desktop app | `cd ~/Projects/ai-factory && pnpm tauri dev` (set `AIF_DATA_DIR` to a scratch folder to leave the real data alone) |
+| Build packages | `pnpm tauri build` |
 | Open in a browser (no import) | `pnpm dev` → http://localhost:5173 |
 | All checks | `pnpm typecheck && pnpm test && pnpm build` |
 | Rust tests | `cd src-tauri && cargo test` |

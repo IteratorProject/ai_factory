@@ -469,6 +469,7 @@ export const MOCK_DATA: FactoryData = {
       sharedItemIds: [],
     },
   ],
+  content: [],
   rooms: [
     {
       projectId: 'papertrade-v2',

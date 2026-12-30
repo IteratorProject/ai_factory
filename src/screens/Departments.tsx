@@ -10,8 +10,10 @@ import {
 import { Button, Card, DotTitle, Label, RobotAvatar } from '../components';
 import type { RobotMood } from '../components';
 import { leadOf } from '../store/selectors';
+import { isLive } from '../native/live';
 import { useFactory } from '../store/store';
 import type { Agent, AgentAccess, AgentStatus, Effort, Provider } from '../types';
+import { field } from './shared';
 
 interface AgentDraft {
   provider: Provider;
@@ -27,7 +29,7 @@ const EFFORT_DOTS = ['●○○○○', '●●○○○', '●●●○○', '�
 const EFFORT_NOTES: Record<Provider, string> = {
   claude: 'Higher effort thinks longer and uses more tokens.',
   agy: 'Gemini via agy: low, medium or high.',
-  opencode: 'Free OpenCode models have no effort setting.',
+  opencode: 'Free OpenCode models have no effort setting. They may keep what they are sent: not for private projects.',
 };
 
 function agentMood(status: AgentStatus): RobotMood {
@@ -123,6 +125,9 @@ export default function Departments() {
     selectedAgent ? draftFromAgent(selectedAgent) : null,
   );
   const [saved, setSaved] = useState(false);
+  const [note, setNote] = useState<{ id?: string; title: string; text: string } | null>(null);
+  const saveNote = useFactory((s) => s.saveNote);
+  const removeNote = useFactory((s) => s.removeNote);
 
   useEffect(() => {
     if (selectedAgent) {
@@ -385,10 +390,24 @@ export default function Departments() {
               <Label as="h2" style={{ textTransform: 'none', letterSpacing: '0.12em' }}>
                 SHARED CONTEXT · every agent in {activeDept.name} reads this
               </Label>
-              <Button variant="ghost" size="sm" onClick={() => {}}>
-                + add note or file
+              <Button variant="ghost" size="sm" onClick={() => setNote({ title: '', text: '' })}>
+                + add note
               </Button>
             </div>
+            {note && (
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+                <input aria-label="Note title" placeholder="Title, for example: Brand voice" value={note.title} onChange={(e) => setNote({ ...note, title: e.target.value })} style={field} />
+                <textarea aria-label="Note text" rows={6} placeholder="What should every agent here know?" value={note.text} onChange={(e) => setNote({ ...note, text: e.target.value })} style={{ ...field, resize: 'vertical' }} />
+                <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, justifyContent: 'flex-end' }}>
+                  {note.id && <Button size="sm" variant="ghost" onClick={() => { removeNote(activeDept.id, note.id!); setNote(null); }}>Delete note</Button>}
+                  <Button size="sm" variant="outline" onClick={() => setNote(null)}>Cancel</Button>
+                  <Button size="sm" disabled={!note.text.trim()} onClick={() => { saveNote(activeDept.id, note); setNote(null); }}>Save note</Button>
+                </div>
+              </div>
+            )}
+            {activeDept.context.length === 0 && !note && (
+              <span style={{ color: 'var(--grey)', lineHeight: 1.5 }}>No notes yet. Write the brand voice or house rules here once, and every agent follows them.</span>
+            )}
             {activeDept.context.map((item) => (
               <div
                 key={item.id}
@@ -400,7 +419,14 @@ export default function Departments() {
                   paddingTop: 10,
                 }}
               >
-                <span style={{ flex: '1 1 240px', color: 'var(--fg)' }}>{item.title}</span>
+                {item.text ? (
+                  <button type="button" onClick={() => setNote({ id: item.id, title: item.title, text: item.text! })}
+                    style={{ flex: '1 1 240px', background: 'none', border: 'none', padding: '4px 0', textAlign: 'left', color: 'var(--fg)', textDecoration: 'underline', textDecorationColor: 'var(--mute)', textUnderlineOffset: 4 }}>
+                    {item.title}
+                  </button>
+                ) : (
+                  <span style={{ flex: '1 1 240px', color: 'var(--fg)' }}>{item.title}</span>
+                )}
                 <span style={{ color: 'var(--grey)' }}>
                   {item.author} · {formatContextDate(item.updatedAt)}
                 </span>
@@ -577,31 +603,33 @@ export default function Departments() {
                   onChange={(e) =>
                     patchDraft({ access: { ...draft.access, readContext: e.target.checked } })
                   }
-                  style={{ width: 16, height: 16, accentColor: 'var(--red)' }}
+                  style={{ width: 16, height: 16 }}
                 />
                 Read department shared context
               </label>
               <label style={{ display: 'flex', alignItems: 'center', gap: 10, minHeight: 32 }}>
                 <input
                   type="checkbox"
-                  checked={draft.access.writeContext}
+                  disabled={isLive()}
+                  checked={draft.access.writeContext && !isLive()}
                   onChange={(e) =>
                     patchDraft({ access: { ...draft.access, writeContext: e.target.checked } })
                   }
-                  style={{ width: 16, height: 16, accentColor: 'var(--red)' }}
+                  style={{ width: 16, height: 16 }}
                 />
-                Write to shared context
+                Write to shared context{isLive() ? ' (not available yet)' : ''}
               </label>
               <label style={{ display: 'flex', alignItems: 'center', gap: 10, minHeight: 32 }}>
                 <input
                   type="checkbox"
-                  checked={draft.access.editFiles}
+                  disabled={isLive()}
+                  checked={draft.access.editFiles && !isLive()}
                   onChange={(e) =>
                     patchDraft({ access: { ...draft.access, editFiles: e.target.checked } })
                   }
-                  style={{ width: 16, height: 16, accentColor: 'var(--red)' }}
+                  style={{ width: 16, height: 16 }}
                 />
-                Edit files in the project folder
+                Edit files in the project folder{isLive() ? ' (not available yet)' : ''}
               </label>
             </div>
 

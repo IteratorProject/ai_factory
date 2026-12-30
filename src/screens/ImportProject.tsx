@@ -11,6 +11,7 @@ import {
   type DispatchPlan,
   type FolderScan,
 } from '../native/import';
+import { siteInfo } from '../native/work';
 import { useFactory } from '../store/store';
 
 type Phase = 'folders' | 'reading' | 'review';
@@ -241,7 +242,7 @@ export default function ImportProject() {
     setPhase('folders');
   }
 
-  function handleStartProject() {
+  async function handleStartProject() {
     const activeSteps = steps.filter((s) => s.included);
     const trimmedDone = doneWhen.map((d) => d.trim()).filter(Boolean);
     if (!name.trim() || trimmedDone.length === 0 || activeSteps.length === 0) {
@@ -258,7 +259,9 @@ export default function ImportProject() {
           }
         : undefined;
 
+    const site = mainScan ? await siteInfo(mainScan.path).then((i) => i.isSite, () => false) : false;
     const projectId = importProject({
+      site,
       name: name.trim(),
       goal: goal.trim(),
       doneWhen: trimmedDone,
@@ -793,7 +796,6 @@ export default function ImportProject() {
                             width: 20,
                             height: 20,
                             marginTop: 4,
-                            accentColor: 'var(--red)',
                             flex: '0 0 auto',
                           }}
                         />
@@ -952,7 +954,6 @@ export default function ImportProject() {
                             style={{
                               width: 18,
                               height: 18,
-                              accentColor: 'var(--red)',
                               flex: '0 0 auto',
                             }}
                           />

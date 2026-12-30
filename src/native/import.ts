@@ -1,8 +1,10 @@
 // Bridge to the Rust import commands (src-tauri/src/import.rs). Owned by the lead.
-// The scanner only reads folders and never opens secret files. The dispatcher is `claude -p` with no tools:
+// The scanner only reads folders and never opens secret files. The dispatcher is a Claude model with no tools:
 // it sees only the text built here.
+import { CAN_DO } from '../engine/prompts';
 import { invoke, isTauri } from '@tauri-apps/api/core';
 import type { Agent, Department } from '../types';
+import { ask } from './work';
 
 export interface FolderScan {
   path: string;
@@ -52,6 +54,9 @@ const SYSTEM = [
   'Write a short, plain-English brief and a first plan. Rules:',
   '- name: short project name a person would use. goal: one or two sentences, why the project exists.',
   '- doneWhen: 2 to 5 items, each checkable with a yes or no (e.g. "Site builds with npm run build and no errors").',
+  `- ${CAN_DO}`,
+  '- So a dev task is a review, an audit or a written plan, never "fix", "run" or "deploy". doneWhen is what the user',
+  '  wants in the end and may be about any of that.',
   '- steps: only the departments that have real work, in the order they should work. Each step: reason (one sentence,',
   '  why this department), summary (one sentence, what it will do first), 1 to 4 tasks with an assigneeId taken ONLY',
   '  from that department\'s agent list.',
@@ -116,14 +121,16 @@ export function planSchema(departments: Department[]): object {
   };
 }
 
-export function runDispatcher(scans: FolderScan[], departments: Department[], agents: Agent[]): Promise<DispatchPlan> {
-  return invoke<DispatchPlan>('run_dispatcher', {
+export async function runDispatcher(scans: FolderScan[], departments: Department[], agents: Agent[]): Promise<DispatchPlan> {
+  const answer = await ask<DispatchPlan>({
+    id: `import-${Date.now().toString(36)}`,
     prompt: buildPrompt(scans, departments, agents),
     system: SYSTEM,
-    schema: JSON.stringify(planSchema(departments)),
+    schema: planSchema(departments),
     model: DISPATCHER.model,
     effort: DISPATCHER.effort,
   });
+  return answer.output;
 }
 
 /** Turns a plan path "<folder name>/<relative path>" into an absolute path, only if the scan listed that file.

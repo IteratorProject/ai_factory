@@ -1,4 +1,4 @@
-# AI Factory: build contract (phase 1, UI with mock data)
+# AI Factory: build contract
 
 Every worker codes strictly against this file, `src/types.ts`, `src/catalog.ts` and `src/store/api.ts`.
 Do not edit those four files. Edit only the files your brief owns.
@@ -6,8 +6,8 @@ Do not edit those four files. Edit only the files your brief owns.
 ## What the app is
 A desktop app (Tauri 2 + React 19 + TypeScript + Vite, state in zustand) where the user hands projects to an
 "AI factory". Departments (Business, Marketing, Dev) each have one leader agent and some employee agents.
-Phase 1 shows a UI the user can click through. All data is mock and lives in the store (persisted to localStorage).
-No network, no real agents.
+In the desktop app agents really work ("live"); in a plain browser and in the UI tests the store has mock data in
+localStorage. `src/native/live.ts` decides which one it is.
 
 The visual reference for every screen is `docs/mockup/*.dc.html`: plain HTML with inline styles. Port its look
 to React. Ignore its `<x-dc>`, `<sc-for>`, `<sc-if>`, `{{ }}` and `DCLogic` template syntax, and ignore any absolutely
@@ -148,6 +148,27 @@ Each screen file is a default export, reads the store, and ports its mockup:
 - Only affected leads reply (store decides). The leads post a `DirectionProposal`; nothing changes until the user
   presses Apply (`applyProposal`) or closes it with Keep (`keepDirection`). Every applied version stays in `room.history`.
 - Read with `roomOf(d, projectId)` and `openProposal(d, projectId)`; write with `sendRoom`, `applyProposal`, `keepDirection`.
+
+## Real work (phase 2, v0.1)
+Data flow: UI → store action (only changes data) → `src/engine` sees the change → Rust runs an agent → engine writes the result.
+| File | What |
+|---|---|
+| `src/engine/engine.ts` | `nextAction`, one job per project, two at a time; facts, plan, tasks, content, chat, room |
+| `src/engine/prompts.ts` | every prompt and JSON schema (pure functions) |
+| `src/engine/guard.ts` | numbers and links that are not in the source or the facts |
+| `src/engine/article.ts`, `publish.ts`, `context.ts` | site article format; what an approval does; `<data>/context/*.md` |
+| `src/store/work.ts` | pure data changes; `chain()` runs several in one update |
+| `src/store/storage.ts` | save to disk, never before a successful load |
+| `src-tauri/src/{store,work,publish,import}.rs` | atomic state file + backups; processes; the only write into a user folder; scanner |
+
+Rules (do not break them):
+1. Agents get `agent-run`'s `read` profile. Never `edit` without a worktree, a lead review and the user's OK.
+2. Nothing leaves the factory without a click by the user: `publishToSite` and "Approve and copy" are only called from `Draft.tsx`.
+3. `publish.rs` adds new files under `articles/`, commits exactly those, never overwrites and never pushes.
+4. Only facts with `use: true` go into a prompt. Drafts wait until the facts are approved.
+5. A failed task stops its project, so a broken CLI or an empty quota does not burn through the queue.
+6. After a restart nothing runs until the user presses Start work.
+7. Every try has a new work id, so old files are never read as new results.
 
 ## Checks every task must pass
 `pnpm typecheck && pnpm test && pnpm build` in the repo root.

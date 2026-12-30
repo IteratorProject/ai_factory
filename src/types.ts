@@ -32,6 +32,7 @@ export interface ContextItem {
   updatedAt: string; // ISO date
   departmentId?: string; // set for project files that belong to one department (e.g. Marketing images)
   path?: string;         // absolute path when the item is a real file on disk (imported projects)
+  text?: string;         // the note itself, for notes you write in a department's shared context
 }
 
 export interface Department {
@@ -53,6 +54,49 @@ export interface Task {
   title: string;
   assigneeId: string;  // Agent.id
   status: TaskStatus;
+  contentId?: string;  // set when the task writes a ContentPiece
+  notes?: string[];    // extra instructions for the next try: your answers, the lead's review
+  result?: TaskResult; // what the agent delivered
+}
+
+export interface TaskResult { text: string; summary: string; review: string; at: string; model: string; seconds: number }
+
+/** One checked statement about a project. Agents may only publish what is in the facts with use = true. */
+export interface Fact {
+  id: string;
+  section: FactSection;
+  text: string;
+  source: string;      // "<folder>/<file>" it was read from, or 'you'
+  problem?: string;    // why the check failed, e.g. '65k is not in the source'
+  use: boolean;
+}
+export type FactSection = 'what' | 'status' | 'numbers' | 'links' | 'limits';
+export interface ProjectFacts { items: Fact[]; status: 'draft' | 'approved'; updatedAt: string } // updatedAt '' = an agent has to read the folder
+
+export type Channel = 'facebook' | 'linkedin' | 'website';
+export interface Article { title: string; description: string; tags: string[]; body: string }
+/** What one channel gets. facebook and linkedin use body; website uses slug + en + th. */
+export interface ContentPart {
+  channel: Channel;
+  body: string;
+  slug?: string;
+  en?: Article;
+  th?: Article;
+  state: 'draft' | 'published' | 'skipped';
+  publishedAt?: string;
+  commit?: string;     // website: the commit that added the article
+  files?: string[];
+}
+/** One topic written for one or more channels. Nothing leaves the factory until the user approves a part. */
+export interface ContentPiece {
+  id: string;
+  projectId: string;
+  taskId: string;
+  topic: string;
+  channels: Channel[];
+  parts: ContentPart[];  // empty until the first draft is ready
+  review: string;        // the lead's note about the draft
+  createdAt: string;
 }
 
 export interface DoneWhenItem { id: string; text: string; done: boolean }
@@ -71,9 +115,17 @@ export interface Project {
   context: ContextItem[];        // project files; only this project's agents may write
   createdAt: string;             // ISO date
   source?: ProjectSource;        // set when the project was imported from local folders
+  // Real work (desktop app). All of these are unset on mock projects.
+  run?: 'on' | 'off';            // on = agents may work on it
+  activity?: string;             // what is happening right now, one sentence
+  needsPlan?: boolean;           // the dispatcher still has to write the tasks
+  facts?: ProjectFacts;
+  link?: string;                 // public address; replaces {URL} in drafts
+  site?: boolean;                // main folder is a website that takes articles (articles/*.en.md + *.th.md)
+  spentUsd?: number;             // Claude cost at list price
 }
 
-/** Where an imported project lives on disk. Phase 1: read-only, nothing writes into these folders. */
+/** Where an imported project lives on disk. Agents only read it. The app itself adds an approved article (Project.site). */
 export interface ProjectSource {
   kind: 'folders';
   folders: { path: string; role: 'main' | 'assets' }[]; // first is the main (code) folder
@@ -83,7 +135,10 @@ export interface ProjectSource {
   importedAt: string;
 }
 
-export type NeedsYouAction = 'upload' | 'reply' | 'review';
+export type NeedsYouAction = 'upload' | 'reply' | 'review'
+  | 'retry'      // a task failed: try again
+  | 'facts'      // check the project facts
+  | 'content';   // a draft waits for your approval
 
 /** Something an agent is waiting on the user for. */
 export interface NeedsYou {
@@ -93,6 +148,8 @@ export interface NeedsYou {
   agentId: string;
   text: string;          // written by the agent, first person: 'I need your logo…'
   action: NeedsYouAction;
+  taskId?: string;
+  contentId?: string;
 }
 
 export interface ChatMessage {
@@ -154,6 +211,10 @@ export type Route =
   | { name: 'project'; projectId: string }
   | { name: 'chat'; projectId: string; departmentId: string }
   | { name: 'room'; projectId: string }
+  | { name: 'facts'; projectId: string }
+  | { name: 'content'; projectId: string }
+  | { name: 'draft'; projectId: string; contentId: string }
+  | { name: 'task'; projectId: string; taskId: string }
   | { name: 'departments'; departmentId?: string; agentId?: string };
 
 /** Derived (selectors), never stored. */

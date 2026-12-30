@@ -1,10 +1,17 @@
 import { create } from 'zustand';
-import { persist } from 'zustand/middleware';
+import { createJSONStorage, persist } from 'zustand/middleware';
 import { EFFORTS } from '../catalog';
 import type { Agent, Effort, LeadChat, Project, Task } from '../types';
 import type { DepartmentSuggestion, FactoryData, FactoryState, ImportProjectInput, NewProjectInput, WriteResult } from './api';
+import { START_DATA } from './defaults';
 import { MOCK_DATA } from './mock';
-import { withAppliedProposal, withKeptDirection, withRoomMessage } from './room';
+import { isLive } from '../native/live';
+import { storage } from './storage';
+import {
+  CHANNEL_NAME, chain, clearTaskAsks, editPiece, editProject, editTask, factsFromBrief, requeue, say, setRun, userFact,
+  withNewContent, withPart, withoutProject,
+} from './work';
+import { emptyRoom, withAppliedProposal, withKeptDirection, withRoomMessage } from './room';
 
 export { MOCK_DATA } from './mock';
 
@@ -18,13 +25,31 @@ function cloneData(data: FactoryData): FactoryData {
   return JSON.parse(JSON.stringify(data)) as FactoryData;
 }
 
+/** The engine's answers to messages, set by src/engine when the desktop app starts. */
+export interface LiveReplies { chat(projectId: string, departmentId: string): void; room(projectId: string, askProposal: boolean): void }
+let replies: LiveReplies | null = null;
+export const setLiveReplies = (r: LiveReplies | null) => { replies = r; };
+export { nextId };
+
+/** http(s) address, or null. */
+export function cleanLink(text: string): string | null {
+  const t = text.trim();
+  try {
+    const u = new URL(/^https?:\/\//i.test(t) ? t : `https://${t}`);
+    return u.hostname.includes('.') ? u.toString().replace(/\/$/, '') : null;
+  } catch {
+    return null;
+  }
+}
+
 const LEAD_REPLY = 'Got it. I will update the plan and tell the team.';
 
 export const useFactory = create<FactoryState>()(
   persist(
     (set, get) => ({
-      ...cloneData(MOCK_DATA),
+      ...cloneData(isLive() ? START_DATA : MOCK_DATA),
       route: { name: 'home' },
+      busy: {},
 
       navigate: (route) => set({ route }),
 
@@ -140,6 +165,16 @@ export const useFactory = create<FactoryState>()(
           });
         });
 
+        if (isLive()) {
+          // The dispatcher writes the real tasks as the first thing the engine does.
+          newProject.run = 'on';
+          newProject.needsPlan = true;
+          newProject.facts = factsFromBrief(newProject, nextId, now);
+          newProject.steps = deptIds.map((departmentId) => ({ departmentId, summary: 'Waiting for the plan.' }));
+          set((prev) => ({ projects: [...prev.projects, newProject] }));
+          return projectId;
+        }
+
         set((prev) => ({
           projects: [...prev.projects, newProject],
           tasks: [...prev.tasks, ...newTasks],
@@ -169,7 +204,7 @@ export const useFactory = create<FactoryState>()(
               departmentId: step.departmentId,
               title: t.title.trim(),
               assigneeId: agent ? agent.id : lead ? lead.id : t.assigneeId,
-              status: stepIdx === 0 && i === 0 ? 'working' : 'waiting',
+              status: stepIdx === 0 && i === 0 && !isLive() ? 'working' : 'waiting',
             });
           });
           chats.push({
@@ -205,6 +240,7 @@ export const useFactory = create<FactoryState>()(
             })),
           createdAt: now,
           source: { kind: 'folders', ...input.source, readOnly: true, importedAt: now },
+          ...(isLive() ? { run: 'on' as const, site: input.site } : {}),
         };
         set((prev) => ({ projects: [project, ...prev.projects], tasks: [...prev.tasks, ...tasks], chats: [...prev.chats, ...chats] }));
         return projectId;
@@ -214,6 +250,16 @@ export const useFactory = create<FactoryState>()(
         const trimmed = text.trim();
         if (!trimmed) return;
         const now = new Date().toISOString();
+        if (isLive()) {
+          // A message in this chat also answers the question an agent of the department is waiting on.
+          const asked = get().needsYou.find((n) => n.projectId === projectId && n.departmentId === departmentId && n.action === 'reply' && n.taskId);
+          set((prev) => chain(prev,
+            (d) => say(d, projectId, departmentId, 'you', trimmed, nextId('msg'), now),
+            (d) => (asked ? requeue(d, asked.taskId!, `You asked: ${asked.text}\nThe user answered: ${trimmed}`) : {}),
+            (d) => (asked ? setRun(d, projectId, 'on') : {})));
+          replies?.chat(projectId, departmentId);
+          return;
+        }
         const youMsg = { id: nextId('msg'), from: 'you' as const, text: trimmed, at: now };
         const leadMsg = { id: nextId('msg'), from: 'lead' as const, text: LEAD_REPLY, at: now };
 
@@ -288,6 +334,12 @@ export const useFactory = create<FactoryState>()(
           const item = prev.needsYou.find((n) => n.id === id);
           if (!item) return prev;
 
+          if (item.action === 'retry') {
+            const cleared = { needsYou: prev.needsYou.filter((n) => n.id !== id) };
+            return chain({ ...prev, ...cleared }, () => cleared,
+              (d) => (item.taskId ? requeue(d, item.taskId) : {}), (d) => setRun(d, item.projectId, 'on'));
+          }
+
           const remaining = prev.needsYou.filter((n) => n.id !== id);
           let matched = false;
           const updatedTasks = prev.tasks.map((task) => {
@@ -345,8 +397,20 @@ export const useFactory = create<FactoryState>()(
         return { ok: true };
       },
 
-      sendRoom: (projectId, text, opts) =>
-        set((prev) => withRoomMessage(prev, projectId, text, !!opts?.askProposal, nextId, new Date().toISOString())),
+      sendRoom: (projectId, text, opts) => {
+        if (isLive()) {
+          const body = text.trim();
+          if (!body || !get().projects.some((p) => p.id === projectId)) return;
+          set((prev) => {
+            const room = prev.rooms.find((r) => r.projectId === projectId) ?? emptyRoom(prev, projectId);
+            const msg = { id: nextId('rm'), from: 'you', text: body, at: new Date().toISOString() };
+            return { rooms: [...prev.rooms.filter((r) => r.projectId !== projectId), { ...room, messages: [...room.messages, msg] }] };
+          });
+          replies?.room(projectId, !!opts?.askProposal);
+          return;
+        }
+        set((prev) => withRoomMessage(prev, projectId, text, !!opts?.askProposal, nextId, new Date().toISOString()));
+      },
 
       applyProposal: (projectId, proposalId) =>
         set((prev) => withAppliedProposal(prev, projectId, proposalId, nextId, new Date().toISOString()) ?? {}),
@@ -354,10 +418,117 @@ export const useFactory = create<FactoryState>()(
       keepDirection: (projectId, proposalId) =>
         set((prev) => withKeptDirection(prev, projectId, proposalId, nextId, new Date().toISOString()) ?? {}),
 
-      resetMock: () => set({ ...cloneData(MOCK_DATA) }),
+      setBusy: (key, on) => set((prev) => {
+        const busy = { ...prev.busy };
+        if (on) busy[key] = true; else delete busy[key];
+        return { busy };
+      }),
+      patch: (fn) => set((prev) => fn(prev)),
+
+      startWork: (projectId) => set((prev) => setRun(prev, projectId, 'on')),
+      stopWork: (projectId) => set((prev) => setRun(prev, projectId, 'off')),
+      retryTask: (taskId) => set((prev) => {
+        const task = prev.tasks.find((t) => t.id === taskId);
+        if (!task) return {};
+        return chain(prev, (d) => requeue(d, taskId), (d) => setRun(d, task.projectId, 'on'));
+      }),
+      acceptTask: (taskId) => set((prev) => {
+        const task = prev.tasks.find((t) => t.id === taskId);
+        // A content task ends when its parts are published or skipped, never by accepting it.
+        if (!task || task.contentId) return {};
+        return chain(prev, (d) => editTask(d, taskId, (t) => ({ ...t, status: 'done' })), (d) => clearTaskAsks(d, taskId));
+      }),
+      toggleDoneWhen: (projectId, itemId) => set((prev) => editProject(prev, projectId, (p) => ({
+        ...p, doneWhen: p.doneWhen.map((x) => (x.id === itemId ? { ...x, done: !x.done } : x)),
+      }))),
+      setLink: (projectId, link) => {
+        const url = link.trim() ? cleanLink(link) : '';
+        if (url === null) return { ok: false, reason: 'That is not a web address. Example: https://example.com' };
+        set((prev) => editProject(prev, projectId, (p) => ({ ...p, link: url || undefined })));
+        return { ok: true };
+      },
+      linkProject: (projectId, otherId, on) => set((prev) => editProject(prev, projectId, (p) => ({
+        ...p,
+        linkedProjectIds: on && otherId !== projectId
+          ? [...new Set([...p.linkedProjectIds, otherId])]
+          : p.linkedProjectIds.filter((x) => x !== otherId),
+      }))),
+      removeProject: (projectId) => set((prev) => ({ ...withoutProject(prev, projectId), route: { name: 'home' } })),
+
+      updateFact: (projectId, factId, patch) => set((prev) => editProject(prev, projectId, (p) => (p.facts ? {
+        ...p,
+        facts: {
+          ...p.facts,
+          items: p.facts.items.map((f) => {
+            if (f.id !== factId) return f;
+            // Once the user rewrites a fact, the user is its source and the old check no longer applies.
+            const edited = patch.text !== undefined && patch.text.trim() !== f.text;
+            return { ...f, ...patch, ...(edited ? { text: patch.text!.trim(), source: 'you', problem: undefined, use: true } : {}) };
+          }).filter((f) => f.text),
+        },
+      } : p))),
+      addFact: (projectId, text) => {
+        if (!text.trim()) return;
+        set((prev) => editProject(prev, projectId, (p) => ({
+          ...p,
+          facts: {
+            status: p.facts?.status ?? 'draft', updatedAt: p.facts?.updatedAt ?? '', // '' = the folder was not read yet
+            items: [...(p.facts?.items ?? []), userFact(text.trim(), nextId('fact'))],
+          },
+        })));
+      },
+      approveFacts: (projectId) => set((prev) => chain(prev,
+        (d) => editProject(d, projectId, (p) => (p.facts ? { ...p, facts: { ...p.facts, status: 'approved', updatedAt: new Date().toISOString() } } : p)),
+        (d) => ({ needsYou: d.needsYou.filter((n) => !(n.projectId === projectId && n.action === 'facts')) }),
+        // A topic the user already asked for was only waiting for this.
+        (d) => (d.tasks.some((t) => t.projectId === projectId && t.contentId && t.status === 'waiting') ? setRun(d, projectId, 'on') : {}))),
+      refreshFacts: (projectId) => set((prev) => chain(prev,
+        (d) => editProject(d, projectId, (p) => {
+          const mine = p.facts?.items.filter((f) => f.source === 'you') ?? [];
+          if (!p.source) return p;
+          return { ...p, run: 'on', facts: { status: 'draft', updatedAt: '', items: mine } };
+        }),
+        (d) => ({ needsYou: d.needsYou.filter((n) => !(n.projectId === projectId && n.action === 'facts')) }))),
+
+      createContent: (projectId, topic, channels) => {
+        const { id, change } = withNewContent(get(), projectId, topic.trim(), channels, nextId, new Date().toISOString());
+        set(change);
+        return id;
+      },
+      updatePart: (contentId, channel, patch) => set((prev) => {
+        const piece = prev.content.find((c) => c.id === contentId);
+        if (!piece) return {};
+        return chain(prev,
+          (d) => withPart(d, contentId, channel, patch),
+          (d) => (patch.state === 'published'
+            ? say(d, piece.projectId, 'marketing', 'event', `${CHANNEL_NAME[channel]} published: ${piece.topic}`, nextId('msg'), new Date().toISOString())
+            : {}));
+      }),
+      requestChanges: (contentId, note) => set((prev) => {
+        const piece = prev.content.find((c) => c.id === contentId);
+        if (!piece || !note.trim()) return {};
+        return chain(prev,
+          (d) => editPiece(d, contentId, (c) => ({ ...c, review: '' })),
+          (d) => requeue(d, piece.taskId, `The user read the draft and asks: ${note.trim()}`),
+          (d) => setRun(d, piece.projectId, 'on'));
+      }),
+
+      saveNote: (departmentId, note) => set((prev) => ({
+        departments: prev.departments.map((d) => {
+          if (d.id !== departmentId) return d;
+          const item = { id: note.id ?? nextId('ctx'), title: note.title.trim() || 'Note', text: note.text.trim(), author: 'you', updatedAt: new Date().toISOString() };
+          return { ...d, context: note.id ? d.context.map((c) => (c.id === note.id ? item : c)) : [...d.context, item] };
+        }),
+      })),
+      removeNote: (departmentId, noteId) => set((prev) => ({
+        departments: prev.departments.map((d) => (d.id === departmentId ? { ...d, context: d.context.filter((c) => c.id !== noteId) } : d)),
+      })),
+
+      resetMock: () => set({ ...cloneData(MOCK_DATA), busy: {} }),
     }),
     {
       name: 'ai-factory-v1',
+      storage: createJSONStorage(() => storage),
       partialize: (state) => ({
         projects: state.projects,
         departments: state.departments,
@@ -367,6 +538,7 @@ export const useFactory = create<FactoryState>()(
         chats: state.chats,
         dataRequests: state.dataRequests,
         rooms: state.rooms,
+        content: state.content,
         route: state.route,
       }),
     },

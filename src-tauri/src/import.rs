@@ -3,15 +3,13 @@
 //! Safety rules (keep them):
 //! - Everything here only READS. Nothing writes inside the scanned folders.
 //! - Secret-looking files (.env*, keys, credentials, secrets folders) are never opened, and their names are only counted.
-//! - The dispatcher runs `claude -p` with no tools, no MCP servers and no user settings, so it only sees the text we send.
+//! - The dispatcher (work.rs `ask`) has no tools, so it only sees the text we send.
 
 use serde::Serialize;
 use std::collections::BTreeMap;
 use std::fs;
-use std::io::Write;
 use std::path::{Path, PathBuf};
-use std::process::{Command, Stdio};
-use std::time::{Duration, Instant};
+use std::process::Command;
 
 const SKIP_DIRS: &[&str] = &[
     "node_modules", ".git", ".next", "dist", "build", "out", "target", ".venv", "venv", "__pycache__",
@@ -43,18 +41,8 @@ pub fn is_secret_name(name: &str) -> bool {
         || n == "auth.json"
 }
 
-/// The claude CLI: on PATH, or in ~/.local/bin (apps started from the desktop often lack that on PATH).
-fn claude_bin() -> PathBuf {
-    if let Ok(path) = std::env::var("PATH") {
-        for dir in std::env::split_paths(&path) {
-            let c = dir.join("claude");
-            if c.is_file() {
-                return c;
-            }
-        }
-    }
-    let home = std::env::var("HOME").unwrap_or_default();
-    PathBuf::from(home).join(".local/bin/claude")
+pub fn home() -> PathBuf {
+    PathBuf::from(std::env::var("HOME").unwrap_or_default())
 }
 
 #[derive(Serialize, Default)]
@@ -209,7 +197,7 @@ impl Walk {
 
 pub fn scan(path: &str) -> Result<FolderScan, String> {
     let expanded = if let Some(rest) = path.strip_prefix("~/") {
-        PathBuf::from(std::env::var("HOME").unwrap_or_default()).join(rest)
+        home().join(rest)
     } else {
         PathBuf::from(path)
     };
@@ -285,53 +273,6 @@ impl Walk {
     }
 }
 
-const DISPATCH_MODELS: &[&str] = &["claude-sonnet-5-5", "claude-haiku-5-5", "claude-opus-5-5"];
-const DISPATCH_EFFORTS: &[&str] = &["low", "medium", "high"];
-
-/// Runs the dispatcher: `claude -p` with no tools. `prompt` goes on stdin; `schema` is the JSON schema of the answer.
-/// Returns the structured JSON answer.
-pub fn dispatch(prompt: &str, system: &str, schema: &str, model: &str, effort: &str) -> Result<serde_json::Value, String> {
-    if !DISPATCH_MODELS.contains(&model) || !DISPATCH_EFFORTS.contains(&effort) {
-        return Err(format!("Model {model} / effort {effort} is not allowed for the dispatcher"));
-    }
-    serde_json::from_str::<serde_json::Value>(schema).map_err(|e| format!("Bad schema: {e}"))?;
-    let tmp = std::env::temp_dir();
-    let mut child = Command::new(claude_bin())
-        .current_dir(&tmp)
-        .args([
-            "-p", "--model", model, "--effort", effort, "--tools", "", "--strict-mcp-config", "--setting-sources", "",
-            "--no-session-persistence", "--output-format", "json", "--json-schema", schema, "--system-prompt", system,
-        ])
-        .stdin(Stdio::piped())
-        .stdout(Stdio::piped())
-        .stderr(Stdio::piped())
-        .spawn()
-        .map_err(|e| format!("Could not start the claude CLI: {e}. Is it installed and on PATH?"))?;
-    child.stdin.take().ok_or("no stdin")?.write_all(prompt.as_bytes()).map_err(|e| e.to_string())?;
-
-    let start = Instant::now();
-    loop {
-        match child.try_wait().map_err(|e| e.to_string())? {
-            Some(_) => break,
-            None if start.elapsed() > Duration::from_secs(300) => {
-                let _ = child.kill();
-                return Err("The dispatcher took longer than 5 minutes and was stopped.".into());
-            }
-            None => std::thread::sleep(Duration::from_millis(200)),
-        }
-    }
-    let out = child.wait_with_output().map_err(|e| e.to_string())?;
-    let stdout = String::from_utf8_lossy(&out.stdout);
-    let v: serde_json::Value = serde_json::from_str(stdout.trim()).map_err(|_| {
-        let err = String::from_utf8_lossy(&out.stderr);
-        format!("The dispatcher gave no JSON. {}", err.chars().take(400).collect::<String>())
-    })?;
-    if v.get("is_error").and_then(|b| b.as_bool()).unwrap_or(false) {
-        return Err(format!("The dispatcher failed: {}", v.get("result").and_then(|r| r.as_str()).unwrap_or("unknown error")));
-    }
-    v.get("structured_output").cloned().ok_or_else(|| "The dispatcher answer had no structured output.".into())
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -376,10 +317,5 @@ mod tests {
     fn scan_print() {
         let p = std::env::var("AIF_SCAN").expect("set AIF_SCAN");
         println!("{}", serde_json::to_string_pretty(&scan(&p).unwrap()).unwrap());
-    }
-
-    #[test]
-    fn dispatch_rejects_unknown_model() {
-        assert!(dispatch("x", "y", "{}", "gpt-9", "low").is_err());
     }
 }

@@ -9,6 +9,7 @@ import {
 } from '../store/selectors';
 import { useFactory } from '../store/store';
 import type { NeedsYouAction, ProjectState, TaskStatus } from '../types';
+import { ACTION_LABEL, needsYouRoute } from './shared';
 
 const STATE_ORDER: Record<ProjectState, number> = {
   needs_you: 0,
@@ -33,11 +34,8 @@ const STEP_COLOR: Record<TaskStatus, string> = {
   waiting: 'var(--grey)',
 };
 
-const ACTION_LABEL: Record<NeedsYouAction, string> = {
-  upload: 'Upload',
-  reply: 'Answer',
-  review: 'Review',
-};
+/** On Home the button opens the project, so it does not promise to act right away. */
+const HOME_LABEL: Partial<Record<NeedsYouAction, string>> = { upload: 'Upload', retry: 'Look' };
 
 function getGreeting(hour: number): string {
   if (hour < 12) return 'GOOD MORNING,';
@@ -196,10 +194,10 @@ export default function Home() {
                   <Button
                     variant="primary"
                     size="md"
-                    onClick={() => navigate({ name: 'project', projectId: item.projectId })}
+                    onClick={() => navigate(needsYouRoute(item) ?? { name: 'project', projectId: item.projectId })}
                     style={{ fontWeight: 400 }}
                   >
-                    {ACTION_LABEL[item.action]}
+                    {HOME_LABEL[item.action] ?? ACTION_LABEL[item.action]}
                   </Button>
                 </div>
               );
@@ -218,6 +216,15 @@ export default function Home() {
         >
           {`PROJECTS · ${sortedProjects.length}`}
         </Label>
+
+        {sortedProjects.length === 0 && (
+          <Card style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 16 }}>
+            <span style={{ flex: '1 1 320px', fontSize: 18, lineHeight: 1.5 }}>
+              No projects yet. Import a folder and an agent reads it, or start from a brief.
+            </span>
+            <Button variant="outline" onClick={() => navigate({ name: 'import' })}>Import a folder</Button>
+          </Card>
+        )}
 
         <div
           style={{

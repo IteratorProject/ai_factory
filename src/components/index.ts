@@ -27,3 +27,5 @@ export type { PromptBoxProps } from './PromptBox';
 
 export { KeyHint } from './KeyHint';
 export type { KeyHintProps } from './KeyHint';
+
+export { Thinking } from './Thinking';

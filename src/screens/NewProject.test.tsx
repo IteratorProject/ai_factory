@@ -41,7 +41,7 @@ describe('NewProject screen', () => {
     await user.click(screen.getByRole('button', { name: /Next: departments/i }));
 
     expect(
-      screen.getByText(/The dispatcher read your brief and suggests this order/i),
+      screen.getByText(/These departments fit the words in your brief/i),
     ).toBeInTheDocument();
 
     const devCheckbox = screen.getByRole('checkbox', { name: /DEV/i });

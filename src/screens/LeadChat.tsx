@@ -8,6 +8,7 @@ import {
   PromptBox,
   RobotAvatar,
   StatusText,
+  Thinking,
 } from '../components';
 import type { RobotMood } from '../components';
 import {
@@ -145,7 +146,7 @@ export default function LeadChat() {
   };
 
   const handleKeyDown = (ev: React.KeyboardEvent<HTMLInputElement>) => {
-    if (ev.key === 'Enter') {
+    if (ev.key === 'Enter' && !ev.nativeEvent.isComposing) {
       ev.preventDefault();
       handleSend();
     }
@@ -422,8 +423,8 @@ export default function LeadChat() {
                       <path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7" />
                       <path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7" />
                     </svg>
-                    <span>{msg.text} ·</span>
-                    <span
+                    <span>{msg.eventStatus ? `${msg.text} ·` : msg.text}</span>
+                    {msg.eventStatus && <span
                       style={{
                         color: isShared ? 'var(--green)' : 'var(--fg)',
                       }}
@@ -431,7 +432,7 @@ export default function LeadChat() {
                       {isShared
                         ? '✓ shared, read-only'
                         : '… waiting for their lead'}
-                    </span>
+                    </span>}
                   </div>
                 );
               }
@@ -454,6 +455,8 @@ export default function LeadChat() {
                       padding: '12px 16px',
                       fontSize: 16,
                       lineHeight: 1.5,
+                      whiteSpace: 'pre-wrap',
+                      overflowWrap: 'anywhere',
                     }}
                   >
                     <span
@@ -473,6 +476,7 @@ export default function LeadChat() {
                 </div>
               );
             })}
+            {state.busy?.[`chat:${project.id}:${department.id}`] && <Thinking>{`${currentLead.name} is thinking…`}</Thinking>}
             <div ref={endRef} />
           </div>
 

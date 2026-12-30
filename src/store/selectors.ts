@@ -57,6 +57,13 @@ export function projectState(d: FactoryData, projectId: string): ProjectState {
 export function projectHeadline(d: FactoryData, projectId: string): string {
   const project = d.projects.find((p) => p.id === projectId);
   if (!project) return '';
+  if (project.run) {
+    if (project.activity) return project.activity;
+    const asks = d.needsYou.filter((n) => n.projectId === projectId).length;
+    if (asks) return asks === 1 ? 'One thing is waiting for you.' : `${asks} things are waiting for you.`;
+    if (project.run === 'off' && (project.needsPlan || (project.source && !project.facts?.updatedAt) || d.tasks.some((t) => t.projectId === projectId && t.status !== 'done')))
+      return 'Work is stopped.';
+  }
 
   const parts: string[] = [];
   const waitingDepts: string[] = [];
